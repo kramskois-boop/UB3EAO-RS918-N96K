@@ -371,7 +371,7 @@ def _load_golden(path):
 
 def _format_golden(entries):
     lines = [
-        "# N96K-Pro EEPROM descriptor binding snapshot - owner: tests/check_eeprom.py",
+        "# UB3EAO N96K EEPROM descriptor binding snapshot - owner: tests/check_eeprom.py",
         "#",
         "# One row per ConfigEntryInfo[] descriptor from",
         "# mchf-eclipse/drivers/ui/ui_configuration.c, sorted by EEPROM address:",

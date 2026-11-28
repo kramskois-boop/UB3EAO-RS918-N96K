@@ -1,4 +1,4 @@
-# RS918 N96K-Pro CI - N96K P2-2 (audit §9.3), release automation (B1/F12)
+# UB3EAO RS918 N96K CI - N96K P2-2 (audit §9.3), release automation (B1/F12)
 #
 # Three jobs:
 #   host-tests    - tests/run_all.py: DSP table / version / EEPROM invariants,
@@ -210,7 +210,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "RS918 N96K-Pro ${{ github.ref_name }}"
+          name: "UB3EAO RS918 N96K ${{ github.ref_name }}"
           tag_name: ${{ github.ref_name }}
           body_path: release/${{ github.ref_name }}/RELEASE-NOTES.md
           fail_on_unmatched_files: true

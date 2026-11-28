@@ -1,18 +1,20 @@
 # Публикация на GitHub (свой репозиторий + CI/Release)
 
-**Репозиторий опубликован 2026-11-27:** <https://github.com/kramskois-boop/RS918-N96K-Pro>
-(public, ветка `main`, теги `v1.0`/`v1.1`/`v1.2`). CI (`host-tests` + `docker-build`) прошёл
-вживую, job `release` проверен на временном теге. Ниже — как это устроено и как повторить
-для форка/переименования.
+**Репозиторий опубликован 2026-11-27:** <https://github.com/kramskois-boop/UB3EAO-RS918-N96K>
+(public, ветка `main`). **Релиз v1.0:** annotated-тег **`v1.0`** на релизном коммите
+(2026-11-28); прежние GCC15-теги `v1.0`/`v1.1`/`v1.2` **удалены**. CI (`host-tests` +
+`docker-build`) прошёл вживую (исторически — GCC15), job `release` проверен на временном теге.
+Ниже — как это устроено и как повторить для форка/переименования.
 
 ## 1. Параметры публикации (использованы)
 
 | Параметр | Значение |
 |---|---|
 | GitHub-логин | **kramskois-boop** |
-| Репозиторий | **RS918-N96K-Pro** (public) |
+| Репозиторий | **UB3EAO-RS918-N96K** (public) |
 | Способ входа | OAuth через GCM (браузер); токен хранится в Windows Credential Manager |
-| Первый push | `main` + теги `v1.0`, `v1.1`, `v1.2` (2026-11-27) |
+| Первый push | `main` + теги `v1.0`, `v1.1`, `v1.2` (2026-11-27; прежние GCC15) |
+| Текущий тег | **annotated `v1.0`** (2026-11-28, UB3EAO); прежние GCC15-теги удалены |
 
 Пароль от GitHub **не нужен**: используется OAuth-вход GCM (браузер или device-код), токен
 хранится в Windows Credential Manager и никогда не попадает в файлы репозитория.
@@ -21,13 +23,13 @@
 
 > Для текущего продукта уже выполнено: репозиторий создан пустым и заполнен первым push.
 
-1. <https://github.com/new> → Repository name: `RS918-N96K-Pro`.
+1. <https://github.com/new> → Repository name: `UB3EAO-RS918-N96K`.
 2. **Не** добавляйте README, .gitignore и лицензию — репозиторий должен быть пустым.
 3. Public/Private — по желанию; для private также работают Actions (с лимитами минут).
 
 ## 3. Одна команда: настроить remote, проверить вход, запушить
 
-> Для текущего продукта уже выполнено (origin = `https://github.com/kramskois-boop/RS918-N96K-Pro.git`,
+> Для текущего продукта уже выполнено (origin = `https://github.com/kramskois-boop/UB3EAO-RS918-N96K.git`,
 > `main` и теги запушены). Инструкция ниже — для повторной настройки/форка.
 
 ```powershell
@@ -35,21 +37,21 @@ powershell -ExecutionPolicy Bypass -File tools\github-setup.ps1 -User <ваш-л
 ```
 
 Скрипт: проверит чистоту дерева, переименует legacy `origin` (df8oe/UHSDR) в `upstream`,
-пропишет `origin = https://github.com/<логин>/RS918-N96K-Pro.git`, проверит доступ
+пропишет `origin = https://github.com/<логин>/UB3EAO-RS918-N96K.git`, проверит доступ
 (`git ls-remote`) и **ничего не запушит** без `-Push`. После проверки доступа:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\github-setup.ps1 -User <ваш-логин> -Push
 ```
 
-Скрипт запушит `main` и теги `v1.0`, `v1.1`, `v1.2` (остальные локальные теги — история
-upstream — остаются локальными). Первый push отправляет ~205 МБ упакованной истории,
+Скрипт запушит `main` и тег `v1.0` (прежние GCC15-теги `v1.0`–`v1.2` удалены;
+остальные локальные теги — история upstream — остаются локальными). Первый push отправляет ~205 МБ упакованной истории,
 это несколько минут; последующие — только новые коммиты.
 
 ### Вариант SSH (если предпочитаете ключи)
 
 ```powershell
-ssh-keygen -t ed25519 -C "RS918 N96K-Pro"   # Enter, путь по умолчанию: %USERPROFILE%\.ssh\id_ed25519
+ssh-keygen -t ed25519 -C "UB3EAO RS918 N96K"   # Enter, путь по умолчанию: %USERPROFILE%\.ssh\id_ed25519
 Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
 ```
 
@@ -72,7 +74,7 @@ Credential Manager, не в git config.
 
 ## 4. После первого push (проверено)
 
-1. **Actions**: <https://github.com/kramskois-boop/RS918-N96K-Pro/actions> — прошли
+1. **Actions**: <https://github.com/kramskois-boop/UB3EAO-RS918-N96K/actions> — прошли
    `host-tests` (17 с) и `docker-build` (5 мин 39 с, cold cache; далее быстрее за счёт кэша).
    Job `release` запускается только на тег `v*` и проверен на временном теге (релиз удалён).
 2. **Settings → Actions → General**: разрешить Actions; для job `release` нужен доступ
@@ -83,8 +85,8 @@ Credential Manager, не в git config.
 4. **Релиз**: изменения прошивки → новый тег, например:
 
    ```powershell
-   git tag -a v1.3 -m "RS918 N96K-Pro v1.3"
-   git push origin v1.3
+   git tag -a v1.1 -m "UB3EAO RS918 N96K v1.1: <краткий состав>"
+   git push origin v1.1
    ```
 
    Job `release` соберёт артефакты (`tools/release.py`), проверит `SHA256SUMS.txt` и
@@ -122,24 +124,24 @@ git ls-remote origin | Select-Object -First 5
 | Настройка | Значение |
 |---|---|
 | `remote.upstream` | `https://github.com/df8oe/UHSDR.git` (исходный проект, только для справки) |
-| `remote.origin` | `https://github.com/kramskois-boop/RS918-N96K-Pro.git` (настроен) |
-| `user.name` / `user.email` | `N96K-Pro Maintainer` / `maintainer@n96k.pro` (для истории) |
+| `remote.origin` | `https://github.com/kramskois-boop/UB3EAO-RS918-N96K.git` (настроен) |
+| `user.name` / `user.email` | `UB3EAO N96K Maintainer` / `maintainer@n96k.pro` (для истории) |
 | `core.autocrlf` / `core.longpaths` / `fetch.prune` | `false` / `true` / `true` |
 | Credentials | Git Credential Manager 2.9.1 + Windows Credential Manager |
-| Отправленные теги | `v1.0`, `v1.1`, `v1.2` (в GitHub и локально) |
+| Отправленные теги | действующий — `v1.0` (новый, 2026-11-28); прежние GCC15-теги v1.0–v1.2 удалены |
 | Ветка | `main` (upstream `origin/main`) |
 | CI | зелёный: `host-tests` + `docker-build`; `release` проверен на теге |
 
 > Локальная настройка не меняет историю и не трогает исходную архив-папку. Скрипт можно
 > запускать повторно; он идемпотентен (кроме первого переименования `origin` → `upstream`).
 
-## 8. Текущий статус (2026-11-27)
+## 8. Текущий статус (2026-11-28, релиз v1.0)
 
 | Пункт | Статус |
 |---|---|
-| Репозиторий | <https://github.com/kramskois-boop/RS918-N96K-Pro> (public) |
+| Репозиторий | <https://github.com/kramskois-boop/UB3EAO-RS918-N96K> (public) |
 | Ветка main | запушена (4120 коммитов истории) |
-| Теги | v1.0, v1.1, v1.2 запушены |
+| Теги | новый annotated **v1.0** — действующий релиз; прежние GCC15-теги v1.0–v1.2 удалены |
 | CI на main | **PASS**: host-tests (17 с) + docker-build (5 мин 39 с), бюджеты flash/CCM и SHA256SUMS проверены |
 | Job release | **проверен** на временном теге v0.0.0-citest: артефакты + GitHub Release; тестовый релиз и тег удалены |
 | Аутентификация | GCM OAuth, аккаунт kramskois-boop в Windows Credential Manager |

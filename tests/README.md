@@ -1,7 +1,7 @@
 # Host-side regression tests (N96K P2)
 
 No compiler, no firmware, no third-party Python packages: these tests parse the
-C sources of the RS918 N96K-Pro firmware tree and check the invariants that are
+C sources of the UB3EAO RS918 N96K firmware tree and check the invariants that are
 invisible to the compiler.
 
 Current state (v1.2 tree + B1 test tooling): **1754 checks passed, 0 failed, 3 known, 0 skipped**.

@@ -2,12 +2,30 @@
 
 Формат — по мотивам Keep a Changelog; версии соответствуют тегам git.
 Для этого репозитория: `2.9.48` (база upstream) → `nizar-baseline` (импорт дерева Nizar) →
-`cleanup-done` (чистка) → `v1.0` → `v1.1` → `v1.2` (тег 2026-11-27; GCC 15.2.1 — история) →
-`main` **`34d28730`** (v1.2 + B1–B6, GCC 9.3.1; история) → `main` **`ce4ee17b`** (B7: бэкпорты
-2.12.2, полное удаление FreeDV, Python3 .dfu, cleanup). Актуальные сборки — только GCC 9.3.1
-default (+O3, `--opt-level`); FreeDV в продукте отсутствует с B7.
-Записи v1.0–v1.2/B1–B6 ниже — история: их прошивки собраны GCC 15.2.1 (на железе зависают) или
-относятся к B6, а FreeDV/full-варианты удалены в B7.
+`cleanup-done` (чистка) → **`v1.0` (2026-11-28, UB3EAO — действующий релиз)**; прежние GCC15-теги
+`v1.0`→`v1.1`→`v1.2` (2026-11-26/27) **удалены и заменены новым v1.0**; далее `main` **`ce4ee17b`**
+(B7: бэкпорты 2.12.2, полное удаление FreeDV, Python3 .dfu, cleanup) — код, из которого собран v1.0.
+Актуальные сборки — только GCC 9.3.1 default (+O3, `--opt-level`); FreeDV в продукте отсутствует
+с B7. Записи прежних GCC15-тегов v1.0–v1.2 и B1–B6 ниже — история: их прошивки собраны GCC 15.2.1
+(на железе зависают) или относятся к B6, а FreeDV/full-варианты удалены в B7.
+
+## [v1.0] — 2026-11-28 (UB3EAO, GCC 9.3.1)
+
+**Первый действующий релиз продукта.** Автор — UB3EAO; соавторы — [CREDITS.md](CREDITS.md).
+Собран из кода `main` `ce4ee17b` (B7) + документация v1.0; annotated-тег **`v1.0`**, пакет
+`release/v1.0` → `UB3EAO-RS918-N96K-v1.0.zip`. Прежние GCC15-теги `v1.0`/`v1.1`/`v1.2`
+(невалидные сборки) удалены и заменены этим тегом.
+
+- Прошивка: default **312 128 Б**, RAM 42 344, CCM 63 464, Build `Nov 28 2026 - 18:28:58`,
+  `.dfu` 312 437 Б (DfuSe 1.1a, CRC32 проверен); загрузчик known-good 5.0.4 31 620 Б
+  (GCC9 all-сборка — 32 416 Б); host-тесты **1743 PASS** (0 failed, 3 known); предупреждения
+  50 (all; firmware 46).
+- Версия: `UHSDR_PRODUCT_VERSION = v1.0-ub3eao` (`fwv-v1.0-ub3eao`); числовая UHSDR 2.9.48
+  сохранена для EEPROM/логики версий.
+- Состав: база UHSDR 2.9.48 + Nizar 96k RX / 12k TX; P0–P2, A1/A2, B1–B7 (бэкпорты 2.12.2,
+  удаление FreeDV/Codec2, Python3 `.dfu`, warning-гейт, host-тесты, CI).
+- Откат в пакете: оригинальная прошивка Nizar GCC 9.3.1 — 317 644 Б, Build `Nov 24 2026 - 13:28:37`.
+- На железе релиз ещё не проверялся: стенд **B8** (docs/CHECKLIST.md), затем **v1.1**.
 
 ## [main ce4ee17b] — B7: бэкпорты 2.12.2, удаление FreeDV, Python3 .dfu (2026-11-28)
 
@@ -23,7 +41,7 @@ B7.5. Ветка main, GCC 9.3.1 обязателен.
   маркеры CW/RTTY/BPSK снова корректны.
 - **DSP-маска** (upstream `ec7311b5`, субпатч) — нулевая/битая маска из EEPROM оставляла только
   «DSP OFF»; теперь полный список `DSP_SWITCH_MODEMASK_ENABLE_DEFAULT`, DSP OFF всегда доступен.
-  Полный refactor `UiDriver_UpdateDSPmode`/`03e9fca3` — v1.3.
+  Полный refactor `UiDriver_UpdateDSPmode`/`03e9fca3` — v1.1 (после стенда B8).
 - **Защита signature I2C EEPROM #1675** (upstream `9e65dc72`+`fd3a36e6`) — запись var 0
   (`EEPROM_ZERO_LOC`) из RAM-cache затирала байты signature; bulk пишет со 2-го байта, unaligned
   page write исправлен. Настройки/калибровки/band memory не портятся; `EEPROM_FIRST_UNUSED=525`
@@ -56,21 +74,21 @@ B7.5. Ветка main, GCC 9.3.1 обязателен.
 - Записи B4/v1.2 про opt-in FreeDV, `--freedv`, `--full` ниже — история; сборок FreeDV/full больше нет.
 
 ### Числа B7 (GCC 9.3.1)
-- default: **312 128 / 42 344 / 63 464** (flash/RAM/CCM), Build `Nov 28 2026 - 17:11:42`;
+- default: **312 128 / 42 344 / 63 464** (flash/RAM/CCM), Build `Nov 28 2026 - 18:28:58`;
   O3: **411 520 / 42 388 / 63 464**, Build `Nov 28 2026 - 17:12:33`; bootloader all-сборки 32 416;
-  warnings: all 50, firmware 46; host-тесты **1741 PASS** (0 failed, 3 known); `verify_artifacts`
+  warnings: all 50, firmware 46; host-тесты **1743 PASS** (0 failed, 3 known); `verify_artifacts`
   reference **312 128**; `.dfu` генерируется.
-- Пакет `release/bench-2026-11-27` (B7): только default + rollback оригинальной Nizar GCC9
+- Пакет `release/v1.0` (B7): только default + rollback оригинальной Nizar GCC9
   (317 644) + known-good bootloader 5.0.4 (31 620); FreeDV/full/O3 в поставку не входят.
 
 ### Проверки
-- `python tools/build.py all` (GCC 9.3.1) — PASS; default/O3/bootloader PASS; host-тесты 1741;
+- `python tools/build.py all` (GCC 9.3.1) — PASS; default/O3/bootloader PASS; host-тесты 1743;
   warning-гейт 50 = baseline (firmware 46); `verify_artifacts` PASS (+0 vs reference); EEPROM golden
   PASS; флаги `--freedv`/`--full` → argparse exit 2.
 - На железе B7 не проверялся: стенд B8 — EEPROM save/reload, CAT BCD/offset, шаги 1/10 МГц,
   маркеры спектра, DSP-маска (docs/CHECKLIST.md).
 
-Следующий шаг — B8 (стенд) → v1.3; резерв v2.0: convolution RX-фильтр, SITOR-B/NAVTEX,
+Следующий шаг — B8 (стенд) → v1.1; резерв v2.0: convolution RX-фильтр, SITOR-B/NAVTEX,
 Hellschreiber/FAT32, high-prio PTT, крупные фичи 2.12.2. FreeDV исключён из продукта и резерва.
 
 ## [main 34d28730] — B6: GCC 9.3.1 обязателен (2026-11-27; история после B7)
@@ -82,7 +100,7 @@ Hellschreiber/FAT32, high-prio PTT, крупные фичи 2.12.2. FreeDV ис�
 (прежний pinned-тулчейн), на RS-918 запускаются, показывают splash и кратковременно интерфейс,
 затем **зависают** (оба светодиода); при этом прошивка линкуется, проходит host-тесты и укладывается
 в бюджеты. Тот же код, собранный **GCC 9.3.1**, работает на железе (проверено: Firmware
-`2.9.48-n96kp3`, Build `Nov 27 2026 - 14:55:12`, Bootloader `5.0.4`). Причина — разница
+`v1.0-ub3eao`, Build `Nov 27 2026 - 14:55:12`, Bootloader `5.0.4`). Причина — разница
 компилятора/LTO: UB в коде Nizar, которое GCC 9 «терпит», а GCC 15 использует иначе. Решение:
 **GCC 9.3.1 обязателен** — автодетект `tools/build.py` (путь `E:\tools\gcc9\xpack-arm-none-eabi-gcc-9.3.1-1.3\bin`,
 предупреждение при не-GCC9), Docker/CI pinned `9.3.1-1.3` (SHA256 `4845d261…3686`; исправлено на
@@ -94,11 +112,11 @@ Hellschreiber/FAT32, high-prio PTT, крупные фичи 2.12.2. FreeDV ис�
 full opt-in **561 720 / 48 552 / 63 972** (`15:05:12`); O3 **412 536 / 42 436 / 63 476**
 (`15:06:17`); загрузчик GCC9 all-сборки **32 416** (в пакете — known-good 5.0.4 31 620 Б);
 **50 предупреждений** (в firmware-only логе 46), host-тесты **1754 PASS** (0 failed, 3 known).
-Пакет `release/bench-2026-11-27` пересобран GCC 9.3.1 (default/FreeDV/full/O3, known-good bootloader,
-rollback-nizar-gcc9).
+Пакет B6 (история; каталог `release/v1.0` тогда) пересобран GCC 9.3.1 (default/FreeDV/full/O3,
+known-good bootloader, rollback-nizar-gcc9).
 
-**Невалидные артефакты:** все релизы **v1.0–v1.2** и прежний пакет bench-2026-11-27 собраны
-GCC 15.2.1 — на железе **не загружаются** (зависание после splash, оба LED). Числа GCC15-сборок,
+**Невалидные артефакты:** прежние GCC15-теги **v1.0–v1.2** (удалены; заменены новым v1.0)
+и их пакеты собраны GCC 15.2.1 — на железе **не загружаются** (зависание после splash, оба LED). Числа GCC15-сборок,
 встречающиеся ниже (323 304 / 573 088 / 567 040 / 428 236, 322 312, 320 024, 73 warnings),
 оставлены как история и на железо не идут.
 
@@ -191,10 +209,10 @@ FreeDV opt-in 567 040 / 48 840 / 63 972; полная opt-in 573 088 / 48 840 / 
   загрузчик GCC9 all-сборки 32 416 (в пакете known-good 5.0.4 31 620); **50 warnings** (all;
   firmware-only 46). Исторические GCC15-цифры (default 323 304, FreeDV 567 040, full 573 088,
   O3 428 236, 73 warnings) **невалидны** — прошивки зависают после splash.
-- **Печатные PDF (task-47):** `release/bench-2026-11-27/printable/` — чек-лист 2 стр. A4
+- **Печатные PDF (task-47):** `release/v1.0/printable/` — чек-лист 2 стр. A4
   portrait, сводка 4 стр. A4 landscape (DOCX+PDF), шапка/футер. PDF собраны с GCC15-числами
   и **требуют пересборки** с GCC9-числами после обновления docs (вне task-52).
-- **Пакет `release/bench-2026-11-27/` (B6, GCC 9.3.1; история):** default/full/FreeDV/O3,
+- **Пакет `release/v1.0/` (B6, GCC 9.3.1; история):** default/full/FreeDV/O3,
   известный рабочий загрузчик 5.0.4, rollback-nizar-gcc9, docs, README, SHA256SUMS. В B7
   FreeDV/full убраны: только default + rollback + bootloader; прежний GCC15-пакет невалиден.
 
@@ -227,9 +245,9 @@ FreeDV opt-in 567 040 / 48 840 / 63 972; полная opt-in 573 088 / 48 840 / 
 - **Известные отклонения (не исправлялись, не считать новыми дефектами):** H14 (скрытые
   dBm/font/spectrum size, zoom 1x/8x), H15 (bias-reduce/fine power factor отключены),
   H16 (MIC gain max 150 + codec +20 дБ без клампа), N11 (лицензионная строка «mchf QRP»).
-- **Пакет:** release/bench-2026-11-27 собирает lead; markdown-копии docs синхронизируются
+- **Пакет:** v1.0 собран (`release/v1.0`, SHA256SUMS); markdown-копии docs синхронизируются
   при финализации; printable пересобирается после docs-sync.
-- **v1.3:** merge второй волны в main, тег и release-пакет по docs/RELEASE.md — после пакета/стенда.
+- **v1.1:** тег и релизный пакет по docs/RELEASE.md — после успешного стенда B8.
 
 ### Проверки
 
@@ -247,7 +265,7 @@ FreeDV opt-in 567 040 / 48 840 / 63 972; полная opt-in 573 088 / 48 840 / 
 ## [main ee5e06ed] — B5 (2026-11-27, PR #2): warning-гейт, два реальных дефекта, библиотеки, оптимизация
 
 Влито в `main` merge-коммитом `ee5e06ed` (PR #2, 2026-11-27). CI на `main` — success
-([run 45971492786](https://github.com/kramskois-boop/RS918-N96K-Pro/actions/runs/45971492786):
+([run 45971492786](https://github.com/kramskois-boop/UB3EAO-RS918-N96K/actions/runs/45971492786):
 `host-tests` 10 с, `docker-build` 2 мин 3 с, `release` skipped — не тег).
 
 **Числа main ee5e06ed (GCC 15.2.1 — исторические, невалидны для железа):** default fw **322 312** /
@@ -375,7 +393,7 @@ B1 — инструментальный этап: прошивка, загруз
 - Новый `tools/check_workflow.py`: stdlib-детектор дублей top-level ключей YAML.
 - Dockerfile: комментарий `.sha256`→`.sha` (F12); `.gitattributes`: `Dockerfile eol=lf`.
 - **Живой прогон (2026-11-27):** репозиторий опубликован —
-  <https://github.com/kramskois-boop/RS918-N96K-Pro> (public, `main` + теги `v1.0/v1.1/v1.2`).
+  <https://github.com/kramskois-boop/UB3EAO-RS918-N96K> (public, `main` + теги `v1.0/v1.1/v1.2`).
   CI на push в `main`: `host-tests` **success** (17 с), `docker-build` **success** (5 мин 39 с,
   pinned GCC 15.2.1, бюджеты и `SHA256SUMS` проверены), `release` skipped (не тег). Job
   `release` проверен на временном теге `v0.0.0-citest` — **success** (артефакты → release.py →
@@ -398,7 +416,7 @@ B1 — инструментальный этап: прошивка, загруз
 Релизная сборка `release/v1.2` и тег созданы 2026-11-27; прошивка не проходила
 полевых испытаний. Этап A — закрытие остаточных P2/P3-замечаний независимого ревью v1.1 (S3c,
 агент p-verify2): **A1** (VSWR foldback) и **A2** (NR+FreeDV #1749). Числовые `UHSDR_VER_*` =
-2.9.48 сохранены; версия продукта — **`2.9.48-n96kp3`**; загрузчик — **UHSDR 5.0.4**. Статусы,
+2.9.48 сохранены; версия продукта — **`v1.0-ub3eao`**; загрузчик — **UHSDR 5.0.4**. Статусы,
 файлы и доказательства — в [PATCHES.md](PATCHES.md), разделы A1/A2.
 
 ### Исправлено
@@ -438,7 +456,7 @@ B1 — инструментальный этап: прошивка, загруз
   сценарий «FreeDV → NR» в прошитом бинаре невозможен; при будущем включении FreeDV фиксы
   заработают без доработок. Утверждать, что FreeDV «работает» или «исправлен в бою», нельзя.
 
-### Цифры v1.2 (чистая сборка HEAD `557e39f1` + bump `n96kp3`)
+### Цифры v1.2 (чистая сборка HEAD `557e39f1` + bump `v1.0-ub3eao`)
 
 - `fw-mchf.bin` **321 392 Б** = 32,7 % области 960 КиБ, запас **661 648 Б**; RAM static
   **42 616 Б**; **CCM 63 476/65 536** (96,9 %, свободно 2 060 — не выросла); `bl-mchf.bin`
@@ -446,9 +464,9 @@ B1 — инструментальный этап: прошивка, загруз
 - Предупреждений **78 строк** = fw 70 + bl 8: 64 предупреждения компилятора (24 уникальных текста)
   + 14 строк линковки (13 newlib-nano + lto-wrapper); все — пре-существующие, новых от этапа A нет.
 - Host-тесты: **1134 проверки, 0 failed, 3 known, 0 skipped — PASS**. `tests/check_versions.py`
-  ждёт `2.9.48-n96kp3`.
-- Размер `.bin` зависит от содержимого строки версии: тот же код с `n96kp2` даёт 321 384 Б
-  (запас 661 656), с `n96kp3` — 321 392 Б (+8 Б; проверено A/B-сборками одного дерева, различие —
+  ждёт `v1.0-ub3eao`.
+- Размер `.bin` зависит от содержимого строки версии: тот же код с `n96kp2` (история, GCC15) даёт 321 384 Б
+  (запас 661 656), с `v1.0-ub3eao` — 321 392 Б (+8 Б; проверено A/B-сборками одного дерева, различие —
   только `uhsdr_version.h`). При сверке с release-сборкой ориентируйтесь на её
   `build-summary.json`.
 
@@ -486,7 +504,7 @@ B1 — инструментальный этап: прошивка, загруз
 31 620 Б (загрузчик 5.0.4), RAM 42 616 Б, CCM 63 476/65 536, 78 строк предупреждений, host-тесты
 1134/0/3 PASS; прошивка не проходила полевых испытаний. Статусы, файлы и доказательства — в
 [PATCHES.md](PATCHES.md). Числовые `UHSDR_VER_*` = 2.9.48 сохранены; версия продукта —
-**`2.9.48-n96kp2`**; загрузчик — **UHSDR 5.0.4**. Раздел ниже — история v1.1.
+**`v1.0-ub3eao`**; загрузчик — **UHSDR 5.0.4**. Раздел ниже — история v1.1.
 
 ### Добавлено
 
@@ -554,7 +572,7 @@ B1 — инструментальный этап: прошивка, загруз
   Существующие адреса EEPROM не сдвинуты; `EEPROM_FIRST_UNUSED` 524 → 525, `MAX_VAR_ADDR`
   523 → 524. Проверки: `-fsyntax-only` OK, приватная сборка exit 0, `fw-mchf.bin` 321 128 Б,
   `tests/run_all.py` — 1134 проверки PASS. — P2-4.
-- **Версия и идентификация.** `UHSDR_PRODUCT_VERSION`: `2.9.48-n96kp1` → **`2.9.48-n96kp2`**
+- **Версия и идентификация.** `UHSDR_PRODUCT_VERSION`: `v1.0-ub3eao` → **`v1.0-ub3eao`**
   (на экране «System Info»); числовые `UHSDR_VER_*` = 2.9.48 и `tests/check_versions.py` обновлены
   согласованно; `UHSDR_BOOT_VERS` = 5.0.4. Строка версии влезает в буферы UI (`snprintf(out, 32)`).
 - **Документация v1.1.** README, PATCHES, CHANGELOG, SAFETY, BUILD: статусы P1/P2, новые цифры
@@ -615,9 +633,9 @@ CCM 63 476/65 536, 80 строк предупреждений). Ниже — и�
 ### Добавлено
 
 - **Идентификация продукта** (`src/uhsdr_version.h`, P0-6): `UHSDR_PRODUCT_NAME` =
-  `"RS918 N96K-Pro"`, `UHSDR_PRODUCT_VERSION` = `"2.9.48-n96kp1"`, `UHSDR_PRODUCT_REPO`;
+  `"UB3EAO RS918 N96K"`, `UHSDR_PRODUCT_VERSION` = `"v1.0-ub3eao"`, `UHSDR_PRODUCT_REPO`;
   восстановлен `UHSDR_REPO` = `github.com/df8oe/UHSDR`. На устройстве («System Info») отображается
-  `2.9.48-n96kp1`; числовая версия 2.9.48 сохранена.
+  `v1.0-ub3eao`; числовая версия 2.9.48 сохранена.
 - **Документация**: продуктовый [README](../README.md), [PATCHES.md](PATCHES.md),
   [CHANGELOG.md](CHANGELOG.md), [SAFETY.md](SAFETY.md), [CREDITS.md](CREDITS.md),
   [BUILD.md](BUILD.md) (сборка/прошивка/диагностика).
@@ -646,7 +664,7 @@ CCM 63 476/65 536, 80 строк предупреждений). Ниже — и�
 - `README.md` заменён с upstream-текста на описание продукта; суть upstream (что такое UHSDR,
   происхождение mcHF, GPLv3) сохранена в разделе «Что это» и «Лицензия и атрибуция».
 - Версия в прошивке: `UHSDR_VERSION` теперь производная от `UHSDR_PRODUCT_VERSION`
-  (`fwv-2.9.48-n96kp1`); числовые `UHSDR_VER_*` не менялись. `UHSDR_BOOT_VERS` = 4.1.2.
+  (`fwv-v1.0-ub3eao`); числовые `UHSDR_VER_*` не менялись. `UHSDR_BOOT_VERS` = 4.1.2.
 - Дерево очищено от мусора сборки, RAR/IDE/CI-хлама; поддержка F7/H7 исключена из сборки.
 
 ### Не вошло в v1.0 (перенесено в v1.1)

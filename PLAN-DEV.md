@@ -1,14 +1,18 @@
-# RS918 N96K-Pro — план развития (пересмотрен 2026-11-28)
+# UB3EAO RS918 N96K — план развития (v1.0, пересмотрен 2026-11-28)
 
-**Продукт:** RS918 N96K-Pro — сборка на базе доработок **Nizar (3V8MN)** для UHSDR 2.9.48:
-приём 96 кГц / передача 12 кГц с целочисленными преобразованиями, расширенный ЦОС-тракт и UI.
+**Продукт:** UB3EAO RS918 N96K **v1.0** — сборка на базе доработок **Nizar (3V8MN)** для
+UHSDR 2.9.48: приём 96 кГц / передача 12 кГц с целочисленными преобразованиями, расширенный
+ЦОС-тракт и UI. Строка продукта — `v1.0-ub3eao`; числовая версия UHSDR — 2.9.48 (сохранена
+только для EEPROM/логики версий, не менять). **Автор — UB3EAO**, соавторы — [docs/CREDITS.md](docs/CREDITS.md).
 **Аппаратная цель:** mcHF / RS-918 (STM32F407, 1 МБ flash; загрузчик UHSDR 5.0.4).
 **База:** upstream UHSDR 2.9.48 (`ae93edf6`) + Nizar (тег `nizar-baseline`) + патчи P0–B7.
 **Сборка:** только **GCC 9.3.1** (xPack 9.3.1-1.3). GCC 15.2.1 собирает, но прошивка
 зависает на железе после стартового экрана — запрещён для релизов.
 **Политика git:** работаем **только в `main`**, без параллельных ветвей; коммиты — по темам.
-**Текущий HEAD:** `ce4ee17b` = B7 Batch 1+2 + полное удаление FreeDV + Python3 `.dfu`;
-документы B7.5 обновлены (без коммитов); пакет bench B7 — за lead.
+**Релиз v1.0:** сборка GCC 9.3.1 — default `312 128 Б`, Build `Nov 28 2026 - 18:28:58`;
+пакет `release/v1.0` → `UB3EAO-RS918-N96K-v1.0.zip`; annotated-тег **`v1.0`** на релизном
+коммите; прежние GCC15-теги v1.0–v1.2 удалены. Документы обновлены без git-коммитов — коммит
+и тег ставит lead при финализации.
 
 ## 1. Решения (2026-11-28, утверждено)
 
@@ -19,7 +23,8 @@
    high-prio PTT, крупные фичи 2.12.2. Сейчас не разрабатываем.
 4. **Репозитории/рабочая папка очищены** под новый план; ветки/worktrees/старые GCC15-релизы
    удалены (архив и `_backup` не трогались).
-5. **Версия:** остаётся `2.9.48-n96kp3` до стенда; `n96kp4`/v1.3 — после успешных испытаний.
+5. **Версия:** релиз — **v1.0** (`v1.0-ub3eao`); после успешного стенда B8 — **v1.1**
+   (строка продукта `v1.1-ub3eao`), не раньше.
 
 ## 2. Этапы
 
@@ -29,9 +34,10 @@
 | **B7.2** | ✅ | Batch 2: `91ebcaff` RTTY uninit; остальные пункты либо уже были (`59219f3f`), закрыты иначе (`04512483`), либо не применимы к Nizar-UI (`03e9fca3`, `d651e279`, FM squelch `f64d4229` — в резерв) | GCC9 build, host tests |
 | **B7.3** | ✅ | Python3 `hex2dfu`/`intelhex` (upstream 2.12.2, байт-в-байт) + генерация `.dfu` в `build.py`; build-config gate (`tools/check_build_config.py` + baseline, шаг CI) | `.dfu` создаётся, DfuSe/CRC32 валидны; CI-гейт PASS |
 | **B7.4** | ✅ | Полное удаление FreeDV (код/vendor/флаги/UI/docs), сохранение численных EEPROM enum | default build PASS, host tests, нет `--freedv/--full` |
-| **B7.5** | 🔄 | Документы/планы под новый состав — ✅; чек-лист/тест-план — ✅; пакет bench (только default) — финализирует lead | docs согласованы; SHA пакета — после финализации |
+| **B7.5** | ✅ | Документы/планы под v1.0; чек-лист/тест-план; пакет `release/v1.0` (только default + rollback + bootloader) | docs согласованы; SHA256SUMS пакета |
+| **v1.0** | ✅ | Релиз: сборка GCC 9.3.1 (default **312 128 Б**, Build `Nov 28 2026 - 18:28:58`; host-тесты **1743/0/3**), тег **`v1.0`**, пакет `release/v1.0` | CI green, SHA256SUMS, annotated-тег v1.0 |
 | **B8** | ⏳ | Стенд на железе: H1/H2/H3/H5/H13, EEPROM save/reload (#1675), CAT (BCD/offset/bc), шаги 1/10 МГц, маркеры спектра, DSP-маска | чек-лист PASS/PASS с замечаниями |
-| **v1.3** | ⏳ | По результатам стенда: `n96kp4`, тег, release-пакет default, CI-gated | CI green, release SHA |
+| **v1.1** | ⏳ | После успешного стенда B8: `v1.1-ub3eao`, тег `v1.1`, релизный пакет default, CI-gated | CI green, release SHA |
 
 ## 3. B7 — состав изменений (main)
 
@@ -50,13 +56,13 @@
 ## 4. Качество и проверки
 
 - Сборка: `python tools/build.py firmware --build-dir build --force` (GCC9) — PASS;
-- Host: `python tests/run_all.py` — PASS (1741 проверка, 0 failed, 3 known);
+- Host: `python tests/run_all.py` — PASS (1743 проверка, 0 failed, 3 known);
 - Warning-гейт: 50 = baseline (all-сборка; firmware 46) — обновление baseline не требуется;
 - CI: Docker pinned GCC 9.3.1, host tests + firmware + verify_artifacts;
 - Build-config gate: `tools/check_build_config.py` + `tests/build_config_known_breakage.txt` —
   6 опций / 17 известных сбоев, шаг в job `docker-build` (B7.3);
 - Пакет: только `default` (+ rollback original Nizar GCC9 + bootloader known-good); SHA256SUMS;
-- Печатные чек-лист/сводка — обновляются под B7.
+- Печатные чек-лист/сводка — B6-era, пересобрать из docs/CHECKLIST.md и docs/CHANGES.md (вне релиза).
 
 ## 5. Резерв v2.0 (не разрабатываем сейчас)
 
@@ -72,8 +78,10 @@
 
 - Удалены merged-ветки `b3-b4`, `b4`, `b5`, `nizar-review` (локально; remote — после push).
 - Удалены worktrees `_diag/*`, каталог `_diag`; удалён reference-клон `_audit/refs/josevega-uhsdr`.
-- Удалены GCC15-релизы `release/v1.0–v1.2` и `release/diag` (невалидны/устарели).
-- Оставлены: оригинальный архив (read-only), `_backup`, текущий bench-пакет, audit-отчёты.
+- Удалены каталоги прежних GCC15-релизов (v1.0–v1.2) и `release/diag` (невалидны/устарели);
+  затем заново собран пакет `release/v1.0` (v1.0, GCC 9.3.1).
+- Удалены прежние GCC15-теги v1.0–v1.2 и заменены новым annotated-тегом `v1.0`.
+- Оставлены: оригинальный архив (read-only), `_backup`, пакет v1.0, audit-отчёты.
 
 ## 7. Ссылки
 
@@ -82,7 +90,8 @@
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) — история;
 - [docs/PATCHES.md](docs/PATCHES.md) — каталог патчей;
 - [_audit/dev/gap-upstream-safe.md](../_audit/dev/gap-upstream-safe.md), [gap-fork-custom.md](../_audit/dev/gap-fork-custom.md) — обоснование B7;
-- [docs/BUILD.md](docs/BUILD.md), [docs/CI.md](docs/CI.md), [docs/CHECKLIST.md](docs/CHECKLIST.md);
+- [docs/BUILD.md](docs/BUILD.md), [docs/CI.md](docs/CI.md), [docs/CHECKLIST.md](docs/CHECKLIST.md),
+  [docs/TESTPLAN.md](docs/TESTPLAN.md), [docs/RELEASE.md](docs/RELEASE.md), [docs/CREDITS.md](docs/CREDITS.md);
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md) — разбивка работ по быстродействию (P0–P4, топ-5 low-risk);
 - [docs/LAYOUT.md](docs/LAYOUT.md) — структура проекта, P2-улучшения, что не трогать;
 

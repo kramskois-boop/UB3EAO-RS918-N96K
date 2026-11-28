@@ -2,9 +2,12 @@
 
 This document describes some points about the contribution process for mcHF firmware and bootloader.
 
-> **This repository** is RS918 N96K-Pro — a product fork of upstream UHSDR 2.9.48 + Nizar (3V8MN)
-> 96k/12k integer DSP. Product documentation is in `docs/` (mostly Russian: build, tests, safety,
-> patch catalog). Project-specific rules:
+> **This repository** is **UB3EAO RS918 N96K v1.0** — a product fork of upstream UHSDR 2.9.48 +
+> Nizar (3V8MN) 96k/12k integer DSP. Official repo:
+> <https://github.com/kramskois-boop/UB3EAO-RS918-N96K>. **Author: UB3EAO**; co-authors —
+> UHSDR project/team, Nizar 3V8MN and the project participants (full attribution in
+> [docs/CREDITS.md](docs/CREDITS.md)). Product documentation is in `docs/` (mostly Russian: build,
+> tests, safety, patch catalog). Project-specific rules:
 >
 > - **Toolchain: GCC 9.3.1 is mandatory** (xPack 9.3.1-1.3; `tools/build.py` looks for it). Firmware
 >   built with GCC 15.2.1 links and passes tests but **hangs on the real RS-918** after the start-up
@@ -13,14 +16,18 @@ This document describes some points about the contribution process for mcHF firm
 >   artifacts `.bin/.hex/.dfu` (DfuSe, Python3 hex2dfu) + `.elf/.map`. There are **no** `--freedv`/
 >   `--full` options — the only product build is the default one. FreeDV was removed in B7 and must
 >   not be re-introduced (see PLAN-DEV.md).
-> - **Tests:** `python tests/run_all.py` — 1741 checks, 0 failed, 3 known; firmware warnings are
+> - **Tests:** `python tests/run_all.py` — 1743 checks, 0 failed, 3 known; firmware warnings are
 >   gated against `tests/warnings-baseline.txt` (50, firmware-only 46).
+> - **Version:** product string `v1.0-ub3eao` (`fwv-v1.0-ub3eao` in the binary); the numeric UHSDR
+>   version stays **2.9.48** for EEPROM/version logic — do not change it. Current release: v1.0,
+>   package `release/v1.0`, annotated tag `v1.0`; the old GCC15 tags v1.0–v1.2 were removed.
 > - **Branch policy:** development happens on `main`; no parallel feature branches are kept after
 >   merge. See README.md, PLAN-DEV.md, docs/CHECKLIST.md and docs/CHANGELOG.md.
 
-The upstream maintainer of UHSDR is DF8OE; this fork is maintained by the RS918 N96K-Pro project.
-
-The project is licensed under GPLv3 and is being developed within an open community. Maintainer merges pull-requests, fixes critical bugs and manages releases. Participation is appreciated.
+The upstream maintainer of UHSDR is DF8OE; this fork is maintained by the **UB3EAO RS918 N96K**
+project (author — UB3EAO). The project is licensed under **GNU GPLv3** and is being developed
+within an open community. Maintainer merges pull-requests, fixes critical bugs and manages
+releases. Participation is appreciated; attribution rules — [docs/CREDITS.md](docs/CREDITS.md).
 
 ### Getting Started
 
@@ -36,16 +43,19 @@ If you fixed or added something useful to the project, you can send pull-request
 We love pull requests. Here's a quick guide:
 
   * Make sure you have a [GitHub](https://www.github.com) account and read more about [pull requests](http://help.github.com/pull-requests/)
-  * Fork the UHSDR repository in GitHub
-  * Clone the your forked repository locally to your PC (`git clone ...`)
-  * Add the main repository as "main" (`git remote add main https://github.com/df8oe/UHSDR.git`)
-  * Checkout the branch you want to modify (`git checkout active-devel`)
+  * Fork the product repository in GitHub: <https://github.com/kramskois-boop/UB3EAO-RS918-N96K>
+  * Clone your forked repository locally to your PC (`git clone ...`)
+  * Add the product repository as "main"
+    (`git remote add main https://github.com/kramskois-boop/UB3EAO-RS918-N96K.git`)
+  * Upstream UHSDR (reference only) can be added as "upstream"
+    (`git remote add upstream https://github.com/df8oe/UHSDR.git`)
+  * Checkout the product branch `main` (`git checkout main`); this project works in `main` only
   * Create your feature branch (`git branch my-new-feature`)
   * Commit your changes and provide good explaination in the commit message (`git commit -m`)
-  * If it took a while to complete the changes, consider rebasing (`git fetch main; git rebase main/active-devel`) before pushing. This is generally strongly recommended to avoid nasty surprise during integration for the main repository maintainer.
+  * If it took a while to complete the changes, consider rebasing (`git fetch main; git rebase main/main`) before pushing. This is generally strongly recommended to avoid nasty surprise during integration for the main repository maintainer.
   * Push the branch to your GitHub repository (`git push` / `git push -f` if you did an rebase)
-  * It is strongly recommended that you do an operational test using a mcHF before you start a pull request.
-  * Create new pull request at http://www.github.com/df8oe/UHSDR . Make sure to select the right branch (active-devel) as target.
+  * It is strongly recommended that you do an operational test using a mcHF/RS-918 before you start a pull request. Firmware for hardware must be built with **GCC 9.3.1** only (GCC 15.2.1 builds hang after the splash screen).
+  * Create new pull request at <https://github.com/kramskois-boop/UB3EAO-RS918-N96K/pulls> . Make sure to select branch `main` as target.
   
 ### Bugs
 If you found an error, mistype or any other flawback in the project, please report about it using Issues. The more details you provide, the easier it can be reproduced and the faster it can be fixed.<br><br>
@@ -157,8 +167,8 @@ Please use the following header:
 /*  -*-  mode: c; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4; coding: utf-8  -*-  */
 /************************************************************************************
  **                                                                                **
- **                                        UHSDR                                   **
- **               a powerful firmware for STM32 based SDR transceivers             **
+ **                            UB3EAO RS918 N96K v1.0                            **
+ **          (based on UHSDR, a firmware for STM32 based SDR transceivers)         **
  **                                                                                **
  **--------------------------------------------------------------------------------**
  **                                                                                **

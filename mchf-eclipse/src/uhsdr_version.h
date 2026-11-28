@@ -27,14 +27,15 @@
   #define	UHSDR_BOOT_VER			UHSDR_BOOT_VERS
 #endif
 
-// N96K P0-6: product identification (audit §6.3). The numeric version macros above must stay 2.9.48:
-// mchf-eclipse/Makefile parses UHSDR_VER_* from this file and the firmware version logic / config
-// compatibility rely on them (ui_driver.c: fw_version_number_major/minor/release).
-// UHSDR_PRODUCT_VERSION is the human visible product version, keep it in sync with UHSDR_VER_* above.
-// UHSDR_VERSION below stays derived from it, so the fork is distinguishable from official 2.9.48.
-#define     UHSDR_PRODUCT_NAME      "RS918 N96K-Pro"
-#define     UHSDR_PRODUCT_VERSION   "2.9.48-n96kp3"
-#define     UHSDR_PRODUCT_REPO      ""                             // no public product repository yet (local tree)
+// UB3EAO RS918 N96K v1.0 - product identity. The numeric UHSDR_VER_* values above stay 2.9.48
+// for EEPROM/config compatibility (mchf-eclipse/Makefile and ui_driver.c parse them); the visible
+// product version is v1.0-ub3eao (author UB3EAO). Co-authors/attribution: docs/CREDITS.md.
+// UHSDR_VERSION below stays derived from UHSDR_PRODUCT_VERSION, so the firmware is distinguishable
+// from the official 2.9.48 base and from the Nizar 3V8MN fork.
+#define     UHSDR_PRODUCT_NAME      "UB3EAO RS918 N96K"
+#define     UHSDR_PRODUCT_VERSION   "v1.0-ub3eao"
+#define     UHSDR_PRODUCT_AUTHOR    "UB3EAO"
+#define     UHSDR_PRODUCT_REPO      "https://github.com/kramskois-boop/UB3EAO-RS918-N96K"
 
 // trailing characters are needed for identifying version and building date+time in binary
 #define	    UHSDR_VERSION           "fwv-"UHSDR_PRODUCT_VERSION

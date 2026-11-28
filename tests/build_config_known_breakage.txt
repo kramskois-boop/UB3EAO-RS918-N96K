@@ -15,7 +15,7 @@
 # breakage".  Regenerate the list by running the gate: it prints the exact
 # lines to add for new failures and the stale lines to remove.
 #
-# Baseline: RS918 N96K-Pro (UHSDR 2.9.48 base + Nizar 96k Rx / 12k Tx),
+# Baseline: UB3EAO RS918 N96K (UHSDR 2.9.48 base + Nizar 96k Rx / 12k Tx),
 # GCC 9.3.1 build, build-b7.  All entries below are pre-existing breakage of
 # code that has been switched off on purpose - it is not built by default and
 # it is not going to be fixed as part of the gate.  Fixing one of these options

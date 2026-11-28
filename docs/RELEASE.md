@@ -1,44 +1,49 @@
-# Процесс релиза RS918 N96K-Pro
+# Процесс релиза UB3EAO RS918 N96K v1.0
 
 Документ описывает, как из проверенного дерева получить релиз **v1.x**: версии, обязательные проверки,
 сборку, упаковку артефактов в `release/vX`, контрольные суммы, аннотированный тег и публикацию.
+**Действующий релиз — v1.0** (строка продукта `v1.0-ub3eao`, пакет `release/v1.0`); процедура
+ниже применима и к следующему релизу v1.1 после стенда B8.
 Сборка — [docs/BUILD.md](BUILD.md), безопасность — [docs/SAFETY.md](SAFETY.md),
 прошивка загрузчика — [docs/BOOTLOADER.md](BOOTLOADER.md), защита по КСВ — [docs/VSWR.md](VSWR.md),
 история — [docs/CHANGELOG.md](CHANGELOG.md).
 
-> **Текущее состояние (2026-11-28, GCC 9.3.1):** `main` **`ce4ee17b`** = v1.2 + B1–B7
-> (`dc0f351e` — безопасные бэкпорты upstream 2.12.2 и CAT-фиксы; `ce4ee17b` — **полное удаление
-> FreeDV/Codec2** (история: удалено в B7), Python3 `hex2dfu` и генерация `.dfu` в `tools/build.py`).
-> **Обязательный GCC 9.3.1** (GCC 15.2.1-прошивки зависают после splash; GCC 9.3.1 работает на
-> железе). Сборки теперь только **default**: `python tools/build.py all|firmware|bootloader
-> [--opt-level O2|O3|Os] --build-dir build --force -j N`; флагов `--freedv`/`--full` больше нет
-> (удалены в B7). **Теги `v1.0`/`v1.1`/`v1.2` и прежние пакеты собраны GCC 15.2.1 и невалидны — не
-> прошивать** (история; локальные каталоги `release/v1.0`…`release/v1.2` удалены в cleanup
-> 2026-11-28, git-теги сохранены).
-> Актуальный пакет — `release/bench-2026-11-27` (собирает и финализирует lead): только
-> **default** (fw **312 128 Б**, RAM 42 344, CCM 63 464; Build `Nov 28 2026 - 17:11:42`),
+> **Текущее состояние (2026-11-28, GCC 9.3.1):** **v1.0 — релиз собран и упакован.**
+> Код — `main` **`ce4ee17b`** = B7 (`dc0f351e` — безопасные бэкпорты upstream 2.12.2 и CAT-фиксы;
+> `ce4ee17b` — **полное удаление FreeDV/Codec2**, Python3 `hex2dfu` и генерация `.dfu` в
+> `tools/build.py`); поверх — документация v1.0. **Обязательный GCC 9.3.1** (GCC 15.2.1-прошивки
+> зависают после splash; GCC 9.3.1 работает на железе). Сборки только **default**:
+> `python tools/build.py all|firmware|bootloader [--opt-level O2|O3|Os] --build-dir build --force -j N`;
+> флагов `--freedv`/`--full` больше нет (удалены в B7).
+> **Тег `v1.0` — новый annotated-тег на релизном коммите** (UB3EAO); прежние GCC15-теги
+> `v1.0`/`v1.1`/`v1.2` и собранные ими пакеты **удалены/невалидны — не прошивать** (история;
+> их каталоги `release/v1.0`…`release/v1.2` были удалены в cleanup 2026-11-28, затем
+> `release/v1.0` создан заново под v1.0).
+> Актуальный пакет — `release/v1.0` → `UB3EAO-RS918-N96K-v1.0.zip`: только
+> **default** (fw **312 128 Б**, RAM 42 344, CCM 63 464, `.dfu` 312 437 Б; Build
+> `Nov 28 2026 - 18:28:58`; host-тесты **1743/0/3**, warnings 46 fw / 50 all),
 > **проверенный откат** — оригинальная прошивка Nizar GCC 9.3.1 (**317 644 Б**, Build
 > `Nov 24 2026 - 13:28:37`) и known-good загрузчик 5.0.4 (**31 620 Б**); артефакты
-> `.bin/.hex/.dfu` + `build-summary.json`/`warnings.log` + `SHA256SUMS`; сборки FreeDV/full/O3
-> в B7 не собираются и в пакет не входят (FreeDV удалён в B7; O3 — только локальная проверка). Следующий релиз —
-> **v1.3** после стенда **B8** (H1/H2/H3/H5/H13, EEPROM save/reload, CAT BCD/offset, шаги
-> 1/10 МГц, маркеры спектра, DSP-маска); до стенда версия продукта — **`2.9.48-n96kp3`**,
-> bump `n96kp4`/v1.3 — только после успешных испытаний. **Сборка/релиз возможны только GCC 9.3.1**
+> `.bin/.hex/.dfu` + `build-summary.json`/`warnings.log` + `SHA256SUMS` + README/docs; сборки
+> FreeDV/full/O3 в пакет не входят (FreeDV удалён в B7; O3 — только локальная проверка).
+> Следующий релиз — **v1.1** после стенда **B8** (H1/H2/H3/H5/H13, EEPROM save/reload,
+> CAT BCD/offset, шаги 1/10 МГц, маркеры спектра, DSP-маска); строка продукта — **`v1.0-ub3eao`**,
+> bump до `v1.1-ub3eao` — только после успешных испытаний. **Сборка/релиз возможны только GCC 9.3.1**
 > (автодетект `tools/build.py`), Docker/CI pinned 9.3.1-1.3.
-> Публичный репозиторий **есть**: <https://github.com/kramskois-boop/RS918-N96K-Pro>
-> (`origin`), upstream — remote `upstream`. GitHub Actions зелёные исторически (GCC15); прогон
-> с GCC 9.3.1 — при следующем push (docs/CI.md §5.2). `docker build` локально не запускался
-> (Docker не установлен) — воспроизводимость обеспечивает CI-раннер. Аппаратных испытаний B7
+> Публичный репозиторий: <https://github.com/kramskois-boop/UB3EAO-RS918-N96K>
+> (`origin`), upstream — remote `upstream`. Actions: исторические прогоны GCC15 — PASS; прогон
+> с GCC 9.3.1 — при следующем push/теге (docs/CI.md §5.2). `docker build` локально не запускался
+> (Docker не установлен) — воспроизводимость обеспечивает CI-раннер. Аппаратных испытаний v1.0
 > (VSWR/загрузчик/CAT/EEPROM) ещё не было; проверена на RS-918 GCC9-прошивка B6 (загружается,
-> UI работает). Документы B7.5 обновляются без git-коммитов до стенда.
+> UI работает). Документы v1.0 обновлены без git-коммитов — коммит, тег и публикацию выполняет lead.
 
 ## 1. Версии и правила
 
 | Сущность | Правило |
 |---|---|
-| Тег этапа | `v1.x` — по одному тегу на завершённый этап: `v1.0` (P0), `v1.1` (P1/P2), `v1.2` (этап A); этапы B1–B7 идут в `main` без тега. Следующий тег — **`v1.3`** после стенда B8; до него версия продукта — `2.9.48-n96kp3` |
-| Формат тега | **аннотированный** (`git tag -a`), сообщение — как у `v1.0`–`v1.2`: `RS918 N96K-Pro vX: <краткий состав>` |
-| Строка продукта | `UHSDR_PRODUCT_VERSION = 2.9.48-n96kpN` (видна на устройстве); меняется при изменении кода/документации, влияющей на сборку. В B7 — **`2.9.48-n96kp3`**; bump `n96kp4` — в v1.3 после стенда B8 |
+| Тег релиза | **действующий — `v1.0`** (annotated, релизный коммит, UB3EAO). Прежние GCC15-теги `v1.0`/`v1.1`/`v1.2` **удалены**; следующий тег — **`v1.1`** после стенда B8. Один тег на релиз, теги не перемещаются |
+| Формат тега | **аннотированный** (`git tag -a`), сообщение: `UB3EAO RS918 N96K vX: <краткий состав>` |
+| Строка продукта | `UHSDR_PRODUCT_VERSION = v1.0-ub3eao` (видна на устройстве, в бинаре — `fwv-v1.0-ub3eao`); меняется при изменении кода/документации, влияющей на сборку. Bump до `v1.1-ub3eao` — только в v1.1 после стенда B8 |
 | Числовая версия | `UHSDR_VER_MAJOR/MINOR/RELEASE = 2.9.48` — **не менять**: её разбирает `Makefile`, по ней работает логика версий/EEPROM (`ui_driver.c:6131-6138`) |
 | Версия загрузчика | `UHSDR_BOOT_VERS = 5.0.4` — менять только вместе с пересборкой/проверкой загрузчика |
 | Артефакты | `release/vX/` — **вне git** (`release/` в `.gitignore`); в репозитории живут исходники и `docs/` |
@@ -61,12 +66,12 @@
 | `release/vX/RELEASE-NOTES.md` | сводка релиза (создаётся при упаковке) |
 
 Правило: bump версии меняет **содержимое строки** в `.bin`, поэтому размер прошивки может измениться
-(история v1.2, GCC 15.2.1: `n96kp2` → 321 384 Б, `n96kp3` → 321 392 Б, +8 Б). Все цифры в
+(история v1.2, GCC 15.2.1: `n96kp2` → 321 384 Б, `v1.0-ub3eao` → 321 392 Б, +8 Б). Все цифры в
 документации обязаны совпадать с `build-summary.json` фактической сборки, а не с промежуточными отчётами.
 
 ## 2. Обязательные проверки перед тегом
 
-Все команды — из корня репозитория (`RS918_Nizar96K_Pro`). В последнем столбце — эталоны B7 для
+Все команды — из корня репозитория (`UB3EAO_RS918_N96K`). В последнем столбце — эталоны B7 для
 GCC 9.3.1 (main ce4ee17b); для конкретного релиза их надо пересчитать по фактической сборке.
 Исторические B6-числа (GCC 9.3.1) и v1.2-числа (GCC 15.2.1) помечены отдельно: сборки GCC 15.2.1
 на железе зависают и невалидны.
@@ -74,13 +79,13 @@ GCC 9.3.1 (main ce4ee17b); для конкретного релиза их на�
 | # | Проверка | Команда/критерий | B7 |
 |---|---|---|---|
 | 1 | Дерево чистое, нет незакоммиченных правок | `git status --porcelain` — пусто | PASS |
-| 2 | Host-тесты | `python tests/run_all.py` — exit 0, `RESULT: PASS` | 1741 проверка, 0 failed, 3 known (B7; до удаления FreeDV в B7 было 1754) |
+| 2 | Host-тесты | `python tests/run_all.py` — exit 0, `RESULT: PASS` | 1743 проверка, 0 failed, 3 known (B7; до удаления FreeDV в B7 было 1754) |
 | 3 | Чистая сборка | `python tools/build.py clean` затем `python tools/build.py all` — exit 0 | fw + bl собраны; `fw-mchf.dfu` сгенерирован (Python3 hex2dfu) |
 | 4 | Размеры/бюджет | `build/build-summary.json` совпадает с документацией; flash ≤ 983 040, RAM ≤ 131 072, CCM ≤ 65 536 | **GCC9 B7:** fw 312 128 (flash свободно 670 912), RAM 42 344 (свободно 88 728), CCM 63 464/65 536 (свободно 2 072); B6 — 312 216/42 392/63 476 (история) |
 | 5 | Предупреждения | число строк `build/warnings.log` равно зафиксированному; новых на строках патчей быть не должно | **GCC9 B7: 50** (all; fw 46), 16 текстов — baseline; v1.2 (GCC 15.2.1) — 78 (история) |
 | 6 | Проверка артефактов | `python docker/verify_artifacts.py build` — exit 0 (бюджеты + `SHA256SUMS.txt`; reference **312128**) | PASS (на GCC9/B7-артефактах) |
 | 7 | Воспроизводимость (рекомендуется) | повторный `python tools/build.py all --force`: те же размеры/секции; `bl-mchf.bin` побайтно; `fw-mchf.bin` отличается только байтами `__DATE__/__TIME__` | для B7 — повторить при релизе (в B2: bl побайтно, fw — только байты даты) |
-| 8 | Версия в бинаре | строка `fwv-2.9.48-n96kpN` присутствует в `build/fw-mchf.bin` (проверка поиском по `.bin`); тест `version` в `tests/run_all.py` проверяет заголовок версии | n96kp3 |
+| 8 | Версия в бинаре | строка `fwv-v1.0-ub3eao` присутствует в `build/fw-mchf.bin` (проверка поиском по `.bin`); тест `version` в `tests/run_all.py` проверяет заголовок версии | v1.0-ub3eao |
 | 9 | Документация | цифры в README/BUILD/PATCHES/SAFETY/CHANGELOG совпадают с `build-summary.json` | PASS |
 | 10 | Чистота диффа | `git diff --check` — пусто (нет пробельных ошибок) | PASS |
 | 11 | Docker/CI | workflow `.github/workflows/build.yml` (Actions: `host-tests` + `docker-build` + warning-гейт); локально `docker build -t rs918-n96k-build .` | pinned GCC 9.3.1-1.3; исторические Actions PASS (GCC15), живой прогон GCC9 — при следующем push; локального Docker нет |
@@ -93,10 +98,10 @@ GCC 9.3.1 (main ce4ee17b); для конкретного релиза их на�
 ## 3. Сборка и контроль артефактов
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro"
+cd "E:\harnet\sdr 11\UB3EAO_RS918_N96K"
 python tools\build.py clean
 python tools\build.py all --build-dir build --force -j N   # fw-mchf + bl-mchf + fw-mchf.dfu
-python tests\run_all.py                                   # host-tests: 1741/0/3
+python tests\run_all.py                                   # host-tests: 1743/0/3
 python docker\verify_artifacts.py build                   # бюджеты + build\SHA256SUMS.txt
 ```
 
@@ -126,55 +131,54 @@ RAM 42 388, CCM 63 464, Build `Nov 28 2026 - 17:12:33`.
 **Проверено в B7 (2026-11-28, GCC 9.3.1, main ce4ee17b):** чистая сборка default в `build-b7`:
 exit 0, fw **312 128 Б**, RAM 42 344, CCM 63 464, warnings **46** (firmware-only) / **50**
 (all-сборка), `.dfu`/`.hex`/`.elf`/`.map` сгенерированы; `docker/verify_artifacts.py` — **OK**
-(reference 312 128); host-тесты **1741/0/3 PASS**. O3-проверка (`build-b7-o3`): fw **411 520 Б**,
+(reference 312 128); host-тесты **1743/0/3 PASS**. O3-проверка (`build-b7-o3`): fw **411 520 Б**,
 RAM 42 388, CCM 63 464, Build `Nov 28 2026 - 17:12:33`. B2-сборка v1.2 (GCC 15.2.1: fw 321 392,
 bl 31 620, 78 warnings) — история, для железа невалидна.
 
 Проверка «артефакт — это действительно наш релиз»:
 
-* в `fw-mchf.bin` есть строка `fwv-2.9.48-n96kp3` (B7 — смещение 301 504; смещения зависят от сборки,
+* в `fw-mchf.bin` есть строка `fwv-v1.0-ub3eao` (B7 — смещение 301 504; смещения зависят от сборки,
   ищите строку поиском);
-* в `fw-mchf.bin` есть строка Build `Nov 28 2026 - 17:11:42` (System Info → Build);
+* в `fw-mchf.bin` есть строка Build `Nov 28 2026 - 18:28:58` (System Info → Build);
 * в rollback-прошивке — оригинальная Nizar GCC 9.3.1, Build `Nov 24 2026 - 13:28:37`, 317 644 Б;
 * в `bl-mchf-5.0.4.bin` есть строка `Version: 5.0.4` (смещение 27 503), строки `4.1.2` нет;
 * размеры `.bin` совпадают с `build-summary.json` (B7: fw 312 128, rollback 317 644, bl 31 620);
 * контрольные суммы — по `SHA256SUMS.txt` (см. §4.2).
 
-## 4. Упаковка пакета (`release/vX` и стендовый пакет B7)
+## 4. Упаковка пакета (`release/vX`, пакет v1.0)
 
-### 4.1. Состав стендового пакета и релиза
+### 4.1. Состав пакета v1.0 и релиза
 
 `release/` в `.gitignore`; каталог собирается скриптом `tools/release.py` (§4.5) или вручную и
 публикуется как артефакты релиза. **В git артефактов нет** — храните копию `release/vX` вне
-рабочей машины и прикладывайте её к Release. Текущий стендовый пакет B7 —
-`release/bench-2026-11-27` (не релиз; финализирует lead); его состав:
+рабочей машины и прикладывайте её к Release. Пакет v1.0 —
+`release/v1.0` (собран, SHA256SUMS; архив `UB3EAO-RS918-N96K-v1.0.zip`); его состав:
 
 | Путь в пакете | Откуда | Примечание |
 |---|---|---|
-| `default/fw-mchf.bin/.hex/.dfu` | `build/` | прошивка B7 (GCC 9.3.1, 312 128 Б, Build `Nov 28 2026 - 17:11:42`); `.dfu` — DfuSe 1.1a |
+| `default/fw-mchf.bin/.hex/.dfu` | `build/` | прошивка v1.0 (GCC 9.3.1, 312 128 Б, Build `Nov 28 2026 - 18:28:58`; `.dfu` 312 437 Б — DfuSe 1.1a) |
 | `default/build-summary.json`, `default/warnings.log` | `build/` | как есть (46 предупреждений firmware-only) |
-| `rollback-nizar-gcc9/fw-mchf.bin` | `release/bench-2026-11-27/rollback-nizar-gcc9` | **проверенный откат**: оригинальная Nizar GCC 9.3.1, 317 644 Б, Build `Nov 24 2026 - 13:28:37` |
+| `rollback-nizar-gcc9/fw-mchf.bin` | `release/v1.0/rollback-nizar-gcc9` | **проверенный откат**: оригинальная Nizar GCC 9.3.1, 317 644 Б, Build `Nov 24 2026 - 13:28:37` |
 | `bootloader/bl-mchf-5.0.4.bin/.hex` | `build/bl-mchf.*` (known-good) | known-good 5.0.4, 31 620 Б; GCC9 all-сборка даёт 32 416 Б (в пакет не входит) |
-| `printable/*.pdf/.docx` | создаётся | печатные чек-лист и сводка; в B7 не пересобирались — при печати пересобрать из docs/CHECKLIST.md и docs/CHANGES.md; в CI-артефактах нет |
+| `printable/*.pdf/.docx` | создаётся | печатные чек-лист и сводка; в v1.0 не пересобирались (B6-era) — при печати пересобрать из docs/CHECKLIST.md и docs/CHANGES.md; в CI-артефактах нет |
 | `docs/*.md`, `README.md` | `docs/`, создаётся | копии документов и описание пакета |
 | `SHA256SUMS.txt` | создаётся | §4.2 |
 
-Будущий релиз `release/v1.3` (после стенда B8, §5; B7.5 — документация): в каталог дополнительно
+Будущий релиз `release/v1.1` (после стенда B8, §5): в каталог дополнительно
 входят `fw-mchf.elf/.map` (отладка/карта), `compile_commands.json`, `RELEASE-NOTES.md` (§4.3) и
 `bl-mchf-4.1.2-known-good.bin` — 31 496 Б, SHA-256 `9332495…3B8CA1` (**не пересобирать**;
-история v1.0, каталог удалён в cleanup 2026-11-28 — брать из архива) и проверенный откат
-`rollback-nizar-gcc9` (оригинальная Nizar GCC 9.3.1, 317 644 Б). Сборки FreeDV/full в B7 не
+история прежнего GCC15-релиза, каталог удалён в cleanup 2026-11-28 — брать из архива) и проверенный
+откат `rollback-nizar-gcc9` (оригинальная Nizar GCC 9.3.1, 317 644 Б). Сборки FreeDV/full не
 выпускаются (FreeDV удалён в B7); O3 — только локальная проверка CPU и в пакет/релиз не
-входит. Точный состав и число файлов фиксируются в `README.md` пакета и `SHA256SUMS.txt`
-после финализации lead.
+входит. Точный состав и число файлов фиксируются в `README.md` пакета и `SHA256SUMS.txt`.
 
 ### 4.2. `SHA256SUMS.txt`
 
-Формат — как в B7-пакете и исторических `release/v1.0`–`v1.2`: **HEX в верхнем регистре, два
+Формат — как в пакете v1.0 и исторических `release/v1.0`–`v1.2` (GCC15-эра): **HEX в верхнем регистре, два
 пробела, имя файла**, LF в конце строки; сам `SHA256SUMS.txt` в список не входит. Windows/PowerShell:
 
 ```powershell
-$dir = "release\v1.3"            # плоский релизный каталог; для вложенного пакета — -Recurse
+$dir = "release\v1.1"            # плоский релизный каталог; для вложенного пакета — -Recurse
 $lines = Get-ChildItem -LiteralPath $dir -File |
     Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object Name |
     ForEach-Object { "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" }
@@ -184,7 +188,7 @@ $lines = Get-ChildItem -LiteralPath $dir -File |
 Проверка (должны совпасть все строки):
 
 ```powershell
-cd release\v1.3
+cd release\v1.1
 $bad = 0
 Get-Content -LiteralPath "SHA256SUMS.txt" | ForEach-Object {
     if ($_ -match "^([0-9A-F]{64})  (.+)$") {
@@ -195,7 +199,7 @@ Get-Content -LiteralPath "SHA256SUMS.txt" | ForEach-Object {
 Write-Output ("bad=" + $bad)
 ```
 
-Для вложенного B7-пакета суммы считаются по всем файлам (включая `default/`, `rollback-nizar-gcc9/`,
+Для вложенного пакета v1.0 суммы считаются по всем файлам (включая `default/`, `rollback-nizar-gcc9/`,
 `bootloader/`, `docs/`, `printable/`, `README.md`) рекурсивно, пути — относительные от корня пакета;
 `release/vX` — плоский каталог, для него подходят команды выше. `docker/verify_artifacts.py` сам пишет
 `SHA256SUMS.txt` для `build/` (прошивка + загрузчик + `build-summary.json`) — запускайте его
@@ -205,31 +209,31 @@ Write-Output ("bad=" + $bad)
 
 ### 4.3. `RELEASE-NOTES.md`
 
-Обязательные разделы (стиль — `release/v1.1`, `release/v1.2`):
+Обязательные разделы (стиль — `release/v1.0`; исторические примеры — `release/v1.1`/`v1.2` GCC15-эры):
 
 | Раздел | Что указать |
 |---|---|
-| Заголовок | `# RS918 N96K-Pro vX — release` |
-| Сборка | commit (build commit), ветка, тег; версия `fwv-2.9.48-n96kpN` |
+| Заголовок | `# UB3EAO RS918 N96K vX — release` |
+| Сборка | commit (build commit), ветка, тег; версия `fwv-v1.0-ub3eao` |
 | Артефакты | список файлов: `fw-mchf.bin/.hex/.dfu` (+ `.elf/.map` в релизе); известный рабочий загрузчик 5.0.4 (31 620 Б, установлен на проверенном RS-918 — не прошивать без необходимости); проверенный откат оригинальной Nizar GCC 9.3.1 (317 644 Б) и `fw-mchf.old` |
-| Бюджет | flash/RAM/CCM, предупреждения, host-тесты (N/0/K PASS); B7 — fw 312 128, RAM 42 344, CCM 63 464/65 536, warnings 50/46, тесты 1741/0/3 |
+| Бюджет | flash/RAM/CCM, предупреждения, host-тесты (N/0/K PASS); v1.0 — fw 312 128, RAM 42 344, CCM 63 464/65 536, warnings 50/46, тесты 1743/0/3 |
 | Что нового | патчи/темы релиза (со ссылкой на `docs/PATCHES.md`) |
 | Прошивка | краткий порядок (бэкап → `fw-mchf.bin` на флешку → обновление; альтернатива — `fw-mchf.dfu` через DFU/BAND+ и STM32CubeProgrammer); ссылка на docs/BOOTLOADER.md |
-| Ограничения | что не проверено на железе, известные риски (F1 и т. п.); B7-остаток — H7/H8/H12/H13-остаток, H14/H15/H16/N11; FreeDV исключён из продукта в B7 (история) |
+| Ограничения | что не проверено на железе, известные риски (F1 и т. п.); v1.0-остаток — H7/H8/H12/H13-остаток, H14/H15/H16/N11; FreeDV исключён из продукта в B7 (история) |
 | Лицензия | GNU GPLv3, исходники — тег vX |
 
 Цифры из RELEASE-NOTES обязаны совпадать с `build-summary.json` и документацией. Для релиза
-из GCC 9.3.1 (B7): fw **312 128 Б** (Build `Nov 28 2026 - 17:11:42`), bl 32 416 (GCC9 all; в пакет
-кладётся known-good 5.0.4 31 620), CCM 63 464/65 536, 50 предупреждений (fw 46), тесты **1741/0/3**;
-откат — оригинальная Nizar GCC 9.3.1 317 644 Б. Пример v1.2 (GCC 15.2.1, невалидна): fw 321 392,
-bl 31 620, 78 строк, тесты 1134/0/3 (история).
+v1.0 (GCC 9.3.1): fw **312 128 Б** (Build `Nov 28 2026 - 18:28:58`, `.dfu` 312 437 Б), bl 32 416
+(GCC9 all; в пакет кладётся known-good 5.0.4 31 620), CCM 63 464/65 536, 50 предупреждений (fw 46),
+тесты **1743/0/3**; откат — оригинальная Nizar GCC 9.3.1 317 644 Б. Пример прежнего GCC15-релиза
+v1.2 (невалиден): fw 321 392, bl 31 620, 78 строк, тесты 1134/0/3 (история).
 
 ### 4.4. Проверка упаковки
 
 | Проверка | Критерий |
 |---|---|
-| Размеры `.bin` | `fw` из `build-summary.json` (B7 default — **312 128**); rollback — **317 644**; known-good 5.0.4 из пакета — 31 620; `bl` GCC9 all-сборки — 32 416 (в пакет не входит) |
-| Версия в `fw-mchf.bin` | строка `fwv-2.9.48-n96kp3` есть; Build — `Nov 28 2026 - 17:11:42` |
+| Размеры `.bin` | `fw` из `build-summary.json` (v1.0 default — **312 128**); rollback — **317 644**; known-good 5.0.4 из пакета — 31 620; `bl` GCC9 all-сборки — 32 416 (в пакет не входит) |
+| Версия в `fw-mchf.bin` | строка `fwv-v1.0-ub3eao` есть; Build — `Nov 28 2026 - 18:28:58` |
 | Версия в rollback-прошивке | оригинальная Nizar GCC 9.3.1, Build `Nov 24 2026 - 13:28:37` |
 | Версия в `bl-mchf-5.0.4.bin` | `Version: 5.0.4` есть, `4.1.2` нет |
 | SHA256SUMS | N/N совпадают, формат верхнего регистра |
@@ -241,7 +245,7 @@ bl 31 620, 78 строк, тесты 1134/0/3 (история).
 `docker-build`) и снимает ручную рутину §4.1-4.2:
 
 ```bash
-python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
+python tools/release.py --version v1.1 --build-dir build --out release/v1.1 \
     [--notes PATH] [--known-good PATH] [--force]
 ```
 
@@ -262,8 +266,9 @@ python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
 * `--force` пересоздаёт непустой каталог; `--out` = корень репозитория, корень `release/`,
   каталог с `.git` или пересечение с `--build-dir` скрипт удалять откажется. Код возврата 0/1/2.
 
-Для будущего v1.3 полный локальный набор — 13 строк с known-good 4.1.2 (+ `.dfu` вручную) или
-12 без него; эталонные суммы v1.2 (B1, GCC 15.2.1) — история. Для CI-релиза — и если шаблон не
+Для будущего v1.1 полный локальный набор — 13 строк с known-good 4.1.2 (+ `.dfu` вручную) или
+12 без него; суммы v1.0 (13 записей, включая docs/ и printable/) — в `release/v1.0/SHA256SUMS.txt`;
+эталонные суммы v1.2 (B1, GCC 15.2.1) — история. Для CI-релиза — и если шаблон не
 устраивает — положите сводку в `docs/release-notes/<version>.md`: job `release` заберёт её автоматически.
 
 ## 5. Тег и проверка
@@ -273,12 +278,12 @@ python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
 git status --porcelain
 git log --oneline -5
 
-# 2) аннотированный тег на финальный commit
-git tag -a v1.3 -m "RS918 N96K-Pro v1.3: <краткий состав>"
+# 2) аннотированный тег на финальный commit (для v1.0 — уже создан на релизном коммите)
+git tag -a v1.1 -m "UB3EAO RS918 N96K v1.1: <краткий состав>"
 
 # 3) проверки
-git cat-file -t v1.3          # tag (аннотированный)
-git show v1.3 --no-patch      # tagger, дата, сообщение, commit
+git cat-file -t v1.1          # tag (аннотированный)
+git show v1.1 --no-patch      # tagger, дата, сообщение, commit
 git describe --tags --always
 ```
 
@@ -287,8 +292,8 @@ git describe --tags --always
 * тег ставится на тот commit, из которого собраны артефакты; если после сборки добавлен только
   docs-commit (без изменений кода/`.mak`/`uhsdr_version.h`), допустимо поставить тег на него — но тогда
   в RELEASE-NOTES укажите **оба** commit-а и подтвердите, что `git diff <build-commit> <tag-commit>`
-  содержит только документацию (так было у v1.2: сборка `619e9187`, тег `dc204cc1`, разница —
-  только docs-коммиты B2; история GCC 15.2.1);
+  содержит только документацию (именно так оформлен v1.0: код `ce4ee17b`, тег `v1.0` — на релизном
+  коммите с документацией v1.0);
 * после тега **не менять** код/версии в том же релизе — иначе новый тег (см. §7);
 * тег **не ставить**, пока не выполнены §2 и §4.
 
@@ -296,7 +301,7 @@ git describe --tags --always
 
 ### 6.1. Remote и push
 
-Публичный репозиторий продукта **есть**: <https://github.com/kramskois-boop/RS918-N96K-Pro>
+Публичный репозиторий продукта **есть**: <https://github.com/kramskois-boop/UB3EAO-RS918-N96K>
 (`origin`); upstream — remote `upstream` (`https://github.com/df8oe/UHSDR.git`) — **пушить туда нельзя**.
 
 ```powershell
@@ -319,7 +324,8 @@ git push origin --tags
 
 * исходники обязаны быть доступны для любой распространяемой прошивки: тег `vX` в публичном
   репозитории + `LICENCE.md` (GNU GPLv3, не менялся);
-* атрибуция: UHSDR (`github.com/df8oe/UHSDR`, `UHSDR_REPO` в `src/uhsdr_version.h`), доработки Nizar
+* атрибуция: **автор — UB3EAO**, соавторы — UHSDR project/team, Nizar (3V8MN) и участники проекта;
+  UHSDR (`github.com/df8oe/UHSDR`, `UHSDR_REPO` в `src/uhsdr_version.h`), доработки Nizar
   (3V8MN) — маркеры NIZZ/NIZ96/NIZ32 сохранены; полный список — [docs/CREDITS.md](CREDITS.md);
 * в RELEASE-NOTES указывать лицензию и что исходники — по тегу.
 
@@ -354,7 +360,7 @@ git push origin --tags
 |---|---|
 | Тег ещё не запушен | исправить, пересобрать, `git tag -d vX` и поставить тег заново; `release/vX` пересоздать |
 | Тег запушен/релиз опубликован | **не перемещать** тег; выпустить `vX+1` с исправлением; в CHANGELOG/RELEASE-NOTES пометить `vX` как отозванный (yanked), артефакты убрать из Release |
-| Плохая прошивка у пользователя (firmware rollback) | прошить **проверенный откат** из пакета — оригинальную Nizar GCC 9.3.1 (`rollback-nizar-gcc9/fw-mchf.bin`, 317 644 Б, Build `Nov 24 2026 - 13:28:37`), либо `.old`-дамп предыдущей прошивки (USB-флешка или DFU); см. docs/BOOTLOADER.md §6/§8. Релизы v1.0–v1.2 (GCC 15.2.1) — **невалидны**, для отката не годятся |
+| Плохая прошивка у пользователя (firmware rollback) | прошить **проверенный откат** из пакета — оригинальную Nizar GCC 9.3.1 (`rollback-nizar-gcc9/fw-mchf.bin`, 317 644 Б, Build `Nov 24 2026 - 13:28:37`), либо `.old`-дамп предыдущей прошивки (USB-флешка или DFU); см. docs/BOOTLOADER.md §6/§8. Прежние GCC15-теги/сборки v1.0–v1.2 — **невалидны**, для отката не годятся |
 | Плохой загрузчик 5.0.4 | откатить `bl-mchf-4.1.2-known-good.bin` по `0x08000000` (только SWD/DFU, живой загрузчик); см. docs/BOOTLOADER.md §5.3 |
 | Настройки после отката | раскладка EEPROM между сборками различается — проверьте меню; после opt-in FreeDV-EEPROM (v1.2/B4, FreeDV удалён в B7 — история) один раз заново выбрать DigiMode; дефолты — F1+F3+F5 при включении (docs/SAFETY.md §1) |
 
@@ -366,9 +372,9 @@ git push origin --tags
 | | 2 | Обновлены README/BUILD/PATCHES/SAFETY/CI/CHANGELOG/RELEASE/CHECKLIST | цифры совпадают с будущим build-summary |
 | | 3 | `git status` чистый | пусто |
 | Сборка | 4 | `python tools/build.py clean` + `all` | exit 0, fw/bl собраны |
-| | 5 | `python tests/run_all.py` | exit 0, RESULT: PASS (B7: 1741/0/3) |
+| | 5 | `python tests/run_all.py` | exit 0, RESULT: PASS (v1.0: 1743/0/3) |
 | | 6 | `python docker/verify_artifacts.py build` | exit 0, SHA256SUMS записан |
-| | 7 | Размеры/бюджеты/warnings | как в документации (B7/GCC9: fw 312 128; RAM 42 344; CCM 63 464; bl all 32 416; 50 строк, fw 46) |
+| | 7 | Размеры/бюджеты/warnings | как в документации (v1.0/GCC9: fw 312 128; RAM 42 344; CCM 63 464; bl all 32 416; 50 строк, fw 46) |
 | | 8 | (Опц.) повторная сборка `--force` | размеры/секции те же, bl побайтно |
 | Упаковка | 9 | Пакет/`release/vX` по §4.1 (только default + откат + known-good; FreeDV удалён в B7, full/O3 не собираются) | все файлы на месте |
 | | 10 | `SHA256SUMS.txt` | N/N сумм совпадают |
@@ -381,31 +387,31 @@ git push origin --tags
 | | 17 | Release с артефактами + SHA256SUMS (вручную по §6.1 или job'ом `release`, §6.3) | скачивание проверено по сумме |
 | | 18 | GPLv3: исходники по тегу доступны, атрибуция | LICENCE.md/CREDITS.md, `UHSDR_REPO` |
 | После | 19 | Записать в CHANGELOG статус ревью/испытаний | обновлено |
-| | 20 | Аппаратные проверки (если были) | docs/CHECKLIST.md (B7), docs/VSWR.md §6, docs/BOOTLOADER.md §9 — PASS, результаты в отчёте |
+| | 20 | Аппаратные проверки (если были) | docs/CHECKLIST.md (v1.0), docs/VSWR.md §6, docs/BOOTLOADER.md §9 — PASS, результаты в отчёте |
 
 ## 9. История релизов (факты из git и release/)
 
 | Релиз | Дата | Commit тега | Прошивка | Загрузчик | `release/` |
 |---|---|---|---|---|---|
-| v1.0 | 2026-11-26 | `82056486` | 320 024 Б, `2.9.48-n96kp1` — **GCC 15.2.1, невалидна** | 4.1.2, 31 496 Б | 12 файлов; каталог удалён в cleanup 2026-11-28, git-тег сохранён; не прошивать |
-| v1.1 | 2026-11-26 | `cf43b068` | 321 128 Б, `2.9.48-n96kp2` — **GCC 15.2.1, невалидна** | 5.0.4, 31 620 Б (+4.1.2 known-good) | 14 файлов; каталог удалён в cleanup 2026-11-28, git-тег сохранён; не прошивать |
-| v1.2 | 2026-11-27 | `dc204cc1` (annotated `4ca85bba`; сборка/версия `619e9187`) | 321 392 Б, `2.9.48-n96kp3` — **GCC 15.2.1, невалидна** | 5.0.4, 31 620 Б (+4.1.2 known-good) | 14 файлов, 13 SHA-256; каталог удалён в cleanup 2026-11-28, git-тег сохранён; не прошивать |
-| main 34d28730 (без тега) | 2026-11-27 | `34d28730` (v1.2 + B1–B6 + GCC 9.3.1) | 312 216 Б, `2.9.48-n96kp3`, Build `Nov 27 2026 - 14:55:12` (B6, история) | 5.0.4 (known-good 31 620; GCC9 all — 32 416) | пакет `release/bench-2026-11-27` B6 (GCC 9.3.1; история) |
-| main ce4ee17b (без тега, текущий) | 2026-11-28 | `dc0f351e` (B7 Batch1+2) + `ce4ee17b` (удаление FreeDV/Codec2 — история B7, Python3 hex2dfu) | **312 128 Б**, `2.9.48-n96kp3`, Build `Nov 28 2026 - 17:11:42` | known-good 5.0.4 31 620 (пакет); GCC9 all — 32 416 | пакет `release/bench-2026-11-27` B7 (GCC 9.3.1, только default + откат + загрузчик; B7.1–B7.4 ✅, B7.5 docs — в работе) |
+| **v1.0 (UB3EAO)** | **2026-11-28** | релизный коммит с кодом `ce4ee17b` + docs v1.0; annotated-тег **`v1.0`** | **312 128 Б**, `v1.0-ub3eao`, Build `Nov 28 2026 - 18:28:58` — **GCC 9.3.1, действующий релиз** | known-good 5.0.4 31 620 Б (GCC9 all — 32 416) | `release/v1.0` → `UB3EAO-RS918-N96K-v1.0.zip`; 13 SHA-256 + docs/printable |
+| ~~v1.0~~ (прежний GCC15) | 2026-11-26 | `82056486` | 320 024 Б — **GCC 15.2.1, невалидна** | 4.1.2, 31 496 Б | тег удалён, заменён новым `v1.0`; каталог удалён в cleanup 2026-11-28; не прошивать |
+| ~~v1.1~~ (прежний GCC15) | 2026-11-26 | `cf43b068` | 321 128 Б — **GCC 15.2.1, невалидна** | 5.0.4, 31 620 Б (+4.1.2 known-good) | тег удалён; каталог удалён в cleanup 2026-11-28; не прошивать |
+| ~~v1.2~~ (прежний GCC15) | 2026-11-27 | `dc204cc1` (annotated `4ca85bba`; сборка/версия `619e9187`) | 321 392 Б — **GCC 15.2.1, невалидна** | 5.0.4, 31 620 Б (+4.1.2 known-good) | тег удалён; каталог удалён в cleanup 2026-11-28; не прошивать |
+| main 34d28730 (без тега) | 2026-11-27 | `34d28730` (v1.2 + B1–B6 + GCC 9.3.1) | 312 216 Б, `v1.0-ub3eao`, Build `Nov 27 2026 - 14:55:12` (B6, история) | 5.0.4 (known-good 31 620; GCC9 all — 32 416) | пакет `release/v1.0` B6 (GCC 9.3.1; история) |
+| main ce4ee17b (код релиза) | 2026-11-28 | `dc0f351e` (B7 Batch1+2) + `ce4ee17b` (удаление FreeDV/Codec2 — B7, Python3 hex2dfu) | **312 128 Б**, `v1.0-ub3eao`, Build `Nov 28 2026 - 18:28:58` | known-good 5.0.4 31 620 (пакет); GCC9 all — 32 416 | пакет `release/v1.0` (GCC 9.3.1, только default + откат + загрузчик; B7.1–B7.5 ✅) |
 
 Сообщения тегов (для единообразия):
 
-* `v1.0` — `RS918 N96K-Pro v1.0: Nizar 96k/12k tree + P0 patches + reproducible CLI build`;
-* `v1.1` — `RS918 N96K-Pro v1.1: P1 VSWR/EEPROM/CAT fixes, bootloader 5.0.4, FreeDV rev 4121, CI/tests, AGC/Tune/CW backports`;
-* `v1.2` — `RS918 N96K-Pro v1.2 (stage A): VSWR power-enforcement/hysteresis-trial fixes, NR+FreeDV #1749 fixes, docs correction (FreeDV compiled out)`.
-
-* сообщения исторических тегов `v1.1`/`v1.2` содержат «FreeDV» — это **история B4**; FreeDV удалён в
-  B7 и в новых тегах/пакетах не упоминается.
+* **новый `v1.0`** — `UB3EAO RS918 N96K v1.0: UHSDR 2.9.48 + Nizar 96k/12k, P0-P2/A1/A2 + B1-B7, GCC 9.3.1`
+  (annotated; ставится на релизный коммит);
+* сообщения **прежних GCC15-тегов** `v1.0`/`v1.1`/`v1.2` (удалены) содержали «FreeDV» — это
+  **история B4**; FreeDV удалён в B7 и в новых тегах/пакетах не упоминается.
 
 > **Cleanup 2026-11-28:** удалены локальные merged-ветки `b3-b4`/`b4`/`b5`/`nizar-review`, worktrees
 > `_diag/*`, reference-клон `_audit/refs/josevega-uhsdr` и каталоги старых GCC15-релизов
-> `release/v1.0`–`release/v1.2`; сохранены исходный архив, `_backup`, текущий bench-пакет и
-> audit-отчёты. Git-теги (`nizar-baseline`, `cleanup-done`, `v1.0`–`v1.2`, `upstream`) **не удалялись**.
+> `release/v1.0`–`release/v1.2`; сохранены исходный архив, `_backup`, пакет v1.0 и audit-отчёты.
+> Прежние GCC15-теги `v1.0`–`v1.2` **удалены и заменены новым annotated-тегом `v1.0`**;
+> теги `nizar-baseline`, `cleanup-done` и upstream-история сохранены.
 
 ## 10. Ссылки
 
@@ -417,6 +423,6 @@ git push origin --tags
 | [docs/BOOTLOADER.md](BOOTLOADER.md) | загрузчик 5.0.4, обновление/откат |
 | [docs/VSWR.md](VSWR.md) | защита по КСВ, калибровка, стендовые сценарии |
 | [docs/PATCHES.md](PATCHES.md), [docs/CHANGELOG.md](CHANGELOG.md) | состав патчей и история |
-| [docs/CHECKLIST.md](CHECKLIST.md) | полевой чек-лист B7 (стенд): System Info, EEPROM, CAT BCD/offset, шаги 1/10 МГц, маркеры спектра, DSP-маска |
+| [docs/CHECKLIST.md](CHECKLIST.md) | полевой чек-лист v1.0 (стенд): System Info, EEPROM, CAT BCD/offset, шаги 1/10 МГц, маркеры спектра, DSP-маска |
 | [docs/TESTPLAN.md](TESTPLAN.md) | протокол приёмочных испытаний на столе (артефакты, прошивка, ID, VSWR) |
 | [LICENCE.md](../LICENCE.md), [docs/CREDITS.md](CREDITS.md) | GPLv3 и атрибуция |

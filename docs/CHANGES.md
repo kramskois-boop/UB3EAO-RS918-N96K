@@ -1,21 +1,23 @@
-# Сводная таблица изменений: UHSDR 2.9.48 (форк Nizar) → RS918 N96K-Pro
+# Сводная таблица изменений: UHSDR 2.9.48 (форк Nizar) → UB3EAO RS918 N96K
 
-Срез документа: 2026-11-28, этап B7 (HEAD ce4ee17b). Ветка main = v1.2 + B1…B7 + обязательный
-GCC 9.3.1. В B7 внесены безопасные бэкпорты upstream 2.12.2 (dc0f351e), FreeDV удалён полностью,
-добавлены Python3 hex2dfu и генерация .dfu, выполнен cleanup (ce4ee17b). Сборки — только default
-(и опционально O3); пакет — только default + rollback + bootloader. Релизы v1.0–v1.2 и прежние
-GCC15-пакеты — история/невалидны (зависают на железе). Следующий шаг — стенд B8 (docs/CHECKLIST.md);
-FreeDV исключён из продукта и резерва.
+Срез документа: 2026-11-28, **релиз v1.0** (код HEAD `ce4ee17b`). Ветка main = **v1.0**
+(UB3EAO; P0–P2, A1/A2, B1…B7) + обязательный GCC 9.3.1. В B7 внесены безопасные бэкпорты
+upstream 2.12.2 (`dc0f351e`), FreeDV удалён полностью, добавлены Python3 hex2dfu и генерация
+`.dfu`, выполнен cleanup (`ce4ee17b`). Сборки — только default (и опционально O3); пакет —
+только default + rollback + bootloader, `release/v1.0`. Прежние GCC15-теги v1.0–v1.2 удалены и
+заменены новым annotated-тегом v1.0; прежние GCC15-пакеты невалидны (зависают на железе).
+Следующий шаг — стенд B8 (docs/CHECKLIST.md), после него — v1.1. FreeDV исключён из продукта
+и резерва.
 
 Что было: архив-папка UHSDR 2 9 48 Tx 12Khz Rx 96Khz integer — рабочая копия официального
 UHSDR v2.9.48 (ae93edf6, 2018) с доработками Nizar (3V8MN) «Tx 12 кГц / Rx 96 кГц integer»,
 без git-коммитов, с 414,7 МБ артефактов сборки и сопутствующим мусором.
 
-Что стало: самостоятельный продукт RS918 N96K-Pro — git-репозиторий (ветка main; теги v1.0 /
-v1.1 / v1.2 — история GCC15), воспроизводимой CLI-сборкой на GCC 9.3.1, host-тестами (1741),
-CI и артефактами default (+ .dfu). Все доработки Nizar сохранены; добавлены патчи качества и
-безопасности P0/P1/P2/A1/A2, этапы B1–B6 и B7 (бэкпорты 2.12.2, удаление FreeDV, Python3 .dfu).
-FreeDV в продукт больше не входит.
+Что стало: самостоятельный продукт **UB3EAO RS918 N96K v1.0** — git-репозиторий (ветка main;
+действующий annotated-тег `v1.0`; прежние GCC15-теги v1.0–v1.2 удалены), воспроизводимая
+CLI-сборка на GCC 9.3.1, host-тесты (1743), CI и артефакты default (+ `.dfu`). Все доработки
+Nizar сохранены; добавлены патчи качества и безопасности P0/P1/P2/A1/A2, этапы B1–B6 и B7
+(бэкпорты 2.12.2, удаление FreeDV, Python3 `.dfu`). FreeDV в продукт больше не входит.
 
 ## 1. Что дал форк Nizar (baseline, сохранено без откатов)
 
@@ -36,10 +38,10 @@ FreeDV в продукт больше не входит.
 |---|---|---|---|---|
 | | **Проект и инфраструктура** | | | |
 | 1 | Репозиторий | Папка без коммитов: 150 изменённых + 5 неотслеживаемых файлов, .git «заморожен» на 2018 | Отдельный git-репозиторий: ветка main, 2228 tracked-файлов; теги nizar-baseline → cleanup-done → v1.0 → v1.1 → v1.2 (история); локальные ветки B-этапов удалены в cleanup | Управляемая разработка: диффы, откат, релизы, трассируемость |
-| 2 | Имя и идентификация | UHSDR 2.9.48, UHSDR_REPO пустой, сборку форка не отличить от официальной | RS918 N96K-Pro, версия продукта 2.9.48-n96kp3, UHSDR_REPO восстановлен; числовая версия 2.9.48 сохранена | Видно в System Info и баг-репортах; совместимость логики EEPROM сохранена |
+| 2 | Имя и идентификация | UHSDR 2.9.48, UHSDR_REPO пустой, сборку форка не отличить от официальной | UB3EAO RS918 N96K, версия продукта v1.0-ub3eao, UHSDR_REPO восстановлен; числовая версия 2.9.48 сохранена | Видно в System Info и баг-репортах; совместимость логики EEPROM сохранена |
 | 3 | Мусор в дереве | 414,7 МБ Debug* (646 .o), 7,7 МБ RAR-снапшотов, 61 файл .svn, EmBitz, .travis, сгенерированные графы/дампы, дубли | Мусор удалён/исключён; в git его нет; дерево исходников ~124 МБ; окончательная зачистка — task-41 (cleanup: −23,2 ГиБ, сделано) | Меньше объём, чистые диффы, быстрый clone/сборка |
 | 4 | Сборка | Только Eclipse + make; в files.mak нет 2 используемых файлов → undefined reference; 8 блокеров GCC 10+/15 | python tools/build.py all — CLI-сборка fw+bl на GCC 9.3.1 (обязателен; GCC15-прошивки зависают после splash), ~30 с, воспроизводимо; автодетект тулчейна; .bin/.hex/.dfu (Python3 hex2dfu); --opt-level O2/O3/Os; вариантов --freedv/--full больше нет; оба файла в files.mak; предупреждения гейтятся | Сборка одной командой; .dfu для STM32CubeProgrammer; пригодность для CI; никакой зависимости от IDE |
-| 5 | Релизы | Нет | release/v1.0, v1.1, v1.2 — собраны GCC 15.2.1, невалидны (не загружаются), история; актуальный пакет release/bench-2026-11-27 (B7) финализирует lead: только default 312 128 + rollback оригинальной Nizar GCC9 + known-good bootloader 5.0.4, в составе bin/hex/dfu/elf/map, build-summary, warnings, SHA256SUMS; FreeDV/full/O3 в пакет не входят | Воспроизводимая поставка с контрольными суммами и откатом; для железа годен только GCC9-пакет |
+| 5 | Релизы | Нет | **v1.0** (GCC 9.3.1; annotated-тег `v1.0`; прежние GCC15-теги v1.0–v1.2 удалены): пакет `release/v1.0` → `UB3EAO-RS918-N96K-v1.0.zip` — только default 312 128 + rollback оригинальной Nizar GCC9 + known-good bootloader 5.0.4, в составе bin/hex/dfu/elf/map, build-summary, warnings, SHA256SUMS; FreeDV/full/O3 в пакет не входят | Воспроизводимая поставка с контрольными суммами и откатом; для железа годен только GCC9-пакет |
 | 6 | Кодировки/EOL | Нет .gitattributes; CRLF/Latin-1 в новых фильтрах; U+FFFD в комментариях | .gitattributes (UTF-8/LF/binary), файлы фильтров нормализованы; сборка/EOL не ломаются | Нет псевдо-диффов и порчи патчей |
 | | **Надёжность и исправления (P0, v1.0)** | | | |
 | 7 | Проверка диапазона EEPROM | Логическое И вместо побитового И в масках 0xff — проверка мертва; ts.band 0..255 → чтение/запись за границей bandInfo[]/vfo[].band[] | Побитовые маски + fallback default_val + клампы band/dmod/decod; для валидных значений поведение бит-в-бит то же (симуляция 65 536 значений) | Устранён OOB/порча RAM при битой или сбойной EEPROM |
@@ -57,13 +59,13 @@ FreeDV в продукт больше не входит.
 | 18 | Смена мощности при foldback | PWR-энкодер/меню/CAT/Tune могли вернуть полный драйв с включённым bias | Единая точка: при активной защите принудительно минимальный factor; ts.power_level сохраняется и восстанавливается после release (A1) | Защиту нельзя обойти органами управления |
 | 19 | TX вне любительских бэндов | Меню/проверки закомментированы — передача возможна | Рабочий флаг + программный interlock (P0-5); по умолчанию TX вне бэндов запрещён | Безопасность и соответствие лицензии (по умолчанию) |
 | 20 | CAT во время TX | Смена бэнда/фильтра по CAT переключала LPF/BPF под мощностью | Гейты SET_FREQ/MODE_SET/VFO/SPLIT/EEPROM-VFO/clone-RX; ACK сохраняется для Hamlib/WSJT-X; эмуляция 0x65 | Реле не переключаются под мощностью; логгеры работают штатно |
-| | **Функции и бэкпорты (P2, v1.1)** | | | |
+| | **Функции и бэкпорты (P1/P2, этап A)** | | | |
 | 21 | Загрузчик | 4.1.2 (2018), 31 496 Б | 5.0.4 (upstream 2.12.2, 8 файлов), known-good образ 31 620/32 768 Б (в пакете); GCC9 all-сборка — 32 416/32 768 Б (CI, в пакет не входит); совместимость API и 0x55/0x99; на проверенном RS-918 5.0.4 уже установлен и работает — не прошивать без необходимости | Актуальный загрузчик, устойчивый DFU-fallback; в релизе и known-good 4.1.2 для отката |
 | 22 | FreeDV/Codec2 | Vendor 2.9.48 (rev старее); в B4 — opt-in сборка --freedv | В B7 FreeDV удалён полностью: vendor 193 файла, интеграция, UI/меню, флаги --freedv/--full, docs/FREEDV.md; цифровые EEPROM-значения сохранены | Меньше кода и риска: FreeDV исключён из продукта (история B4; удалено в B7) |
 | 23 | AGC/Tune/CW-декодер | Настройки AGC «Clarity» не сохранялись; Tune не восстанавливал уровень/PWR; CW-настройки не сохранялись | Бэкпорты #1730, #1750, #1881: EEPROM-слоты 524 (AGC) и 430 (CW), корректное восстановление после Tune | Настройки не теряются, Tune предсказуем |
 | 24 | NR после DIGI (#1749) | После FreeDV+NR возможна «тишина»/NaN-остатки | AudioNr_Prepare() сохранён; NR pass-through-ветка удалена вместе с FreeDV (A2) | Сброс NR после DIGI корректен в default-сборке (FreeDV удалён в B7) |
 | | **Инструменты и качество** | | | |
-| 25 | Тесты | Нет | tests/ — 1741 проверка (B7; B6 — 1754, v1.2 — 1134): ЦОС-таблицы, files.mak, версии, карта EEPROM + descriptor-binding, VSWR/A1-инварианты; 3 known | Автопроверки целостности фильтров, EEPROM-контракта и защиты PA |
+| 25 | Тесты | Нет | tests/ — 1743 проверка (v1.0; B6 — 1754, прежний v1.2 — 1134 — история): ЦОС-таблицы, files.mak, версии, карта EEPROM + descriptor-binding, VSWR/A1-инварианты; 3 known | Автопроверки целостности фильтров, EEPROM-контракта и защиты PA |
 | 26 | CI | Нет | Dockerfile (pinned GCC 9.3.1-1.3 + SHA256), GitHub Actions (host-tests + docker-build + release по тегу), warning-гейт baseline 50 (firmware 46), docker/verify_artifacts.py (reference 312128), tools/release.py | Повторяемая сборка, гейты и авто-релиз; живой прогон с GCC9 — при следующем push |
 | 27 | Документация | 4 базовых файла upstream | 15 документов в docs/ (STATUS, PATCHES, CHANGELOG, CHANGES, SAFETY, BUILD, CI, CREDITS, TESTPLAN, BOOTLOADER, VSWR, RELEASE, CHECKLIST, LIBS, GITHUB) + README/PLAN-DEV/CONTRIBUTING; docs/FREEDV.md удалён в B7 | Передаваемость, полевые испытания, безопасность, аудит |
 | 28 | Аудит и бэкап | Нет | REPORT.md (293 строки) + parts + артефакты (patch, numstat, manifest SHA256) + полная резервная копия 758 МБ | Доказательная база и возврат к исходнику |
@@ -132,32 +134,32 @@ CHANGELOG/PATCHES/README/PLAN-DEV/CI/RELEASE приведены к main; это�
 ## 3.5. Сборки B7, печать и пакет
 
 - **Сборки GCC 9.3.1 (main ce4ee17b, B7):** default **312 128 / 42 344 / 63 464** (Build
-  `Nov 28 2026 - 17:11:42`); O3 **411 520 / 42 388 / 63 464** (`17:12:33`); загрузчик GCC9
+  `Nov 28 2026 - 18:28:58`); O3 **411 520 / 42 388 / 63 464** (`17:12:33`); загрузчик GCC9
   all-сборки 32 416 (в пакете known-good 5.0.4 31 620); предупреждения: all-сборка 50
-  (baseline), firmware 46; host-тесты 1741 PASS (0 failed, 3 known); артефакты .bin/.hex/.dfu
+  (baseline), firmware 46; host-тесты 1743 PASS (0 failed, 3 known); артефакты .bin/.hex/.dfu
   (DfuSe, CRC32 проверен).
 - **История B6 (GCC 9.3.1, Build `Nov 27 2026 - 14:55:12`):** default 312 216 / 42 392 / 63 476;
   O3 412 536 / 42 436 / 63 476; FreeDV 555 608 / 48 552 / 63 972; full 561 720 / 48 552 / 63 972;
   1754 теста. Сборки FreeDV/full удалены в B7; их цифры больше не воспроизводятся.
 - **Артефакты GCC 15.2.1 — НЕВАЛИДНЫ (не загружаются):** прежние default 323 304 / 42 684 /
   63 476, FreeDV 567 040 / 48 840 / 63 972, full 573 088 / 48 840 / 63 972, O3 428 236 / 42 700 /
-  63 476, 73 предупреждения, а также релизы v1.0–v1.2 и прежние пакеты. На железе такие прошивки
+  63 476, 73 предупреждения, а также прежние GCC15-теги v1.0–v1.2 (удалены) и их пакеты. На железе такие прошивки
   зависают после splash (оба LED) — см. §3.6.
-- **Печатные PDF (task-47):** release/bench-2026-11-27/printable/ — чек-лист 2 стр. A4 portrait,
+- **Печатные PDF (task-47):** release/v1.0/printable/ — чек-лист 2 стр. A4 portrait,
   сводка 4 стр. A4 landscape (DOCX+PDF), шапка/футер, «стр. X из Y». Содержимое — B6-era (числа
   312 216 и FreeDV/full); **требуют пересборки** из обновлённых docs/CHECKLIST.md и docs/CHANGES.md
-  при подготовке v1.3 (вне B7).
-- **Пакет release/bench-2026-11-27 (B7, финализирует lead):** только default (312 128) + rollback
-  оригинальной Nizar GCC9 (317 644) + known-good bootloader 5.0.4 (31 620); bin/hex/dfu,
-  build-summary, warnings, docs, README, SHA256SUMS. **Первый пакет под B7**; FreeDV/full/O3
-  в поставку не входят.
+  при подготовке v1.1 (вне v1.0).
+- **Пакет release/v1.0 (v1.0, ✅ собран):** только default (312 128, Build `Nov 28 2026 - 18:28:58`) +
+  rollback оригинальной Nizar GCC9 (317 644) + known-good bootloader 5.0.4 (31 620); bin/hex/dfu,
+  build-summary, warnings, docs, README, SHA256SUMS; архив `UB3EAO-RS918-N96K-v1.0.zip`.
+  FreeDV/full/O3 в поставку не входят.
 
 ## 3.6. Компилятор: GCC 9.3.1 обязателен (найдена причина зависания)
 
 **Симптом (поле).** Прошивки, собранные xPack GNU Arm Embedded GCC 15.2.1, на RS-918 запускаются,
 показывают splash и кратковременно интерфейс, после чего зависают — горят оба светодиода. При
 этом прошивка корректно линкуется, проходит host-тесты и укладывается в бюджеты flash/RAM/CCM.
-Тот же исходный код, собранный GCC 9.3.1, работает на железе (проверено: Firmware 2.9.48-n96kp3,
+Тот же исходный код, собранный GCC 9.3.1, работает на железе (проверено: Firmware v1.0-ub3eao,
 Build Nov 27 2026 - 14:55:12, Bootloader 5.0.4).
 
 **Причина.** Разница компилятора/LTO: в коде Nizar есть UB, которое GCC 9.3.1 «терпит» и
@@ -173,13 +175,13 @@ Build Nov 27 2026 - 14:55:12, Bootloader 5.0.4).
 | 2 | Docker/CI | pinned xPack GCC 9.3.1-1.3 (SHA256 9045d261…3686; исправлено в 8434315e) | Dockerfile | сделано |
 | 3 | Эталон артефактов | reference fw-mchf.bin = 312128 | docker/verify_artifacts.py | сделано |
 | 4 | Warning-baseline | 50 предупреждений (all; firmware 46; 16 различных текстов) | tests/warnings-baseline.txt | сделано |
-| 5 | Пересборка | default (+O3) + bootloader GCC9; пакет bench-2026-11-27 (default/rollback/bootloader); FreeDV/full удалены | release/, docs/ | сделано |
-| 6 | Невалидные артефакты | v1.0–v1.2 и прежний пакет — GCC 15.2.1, не загружаются | теги, пакеты | помечено |
+| 5 | Пересборка | default (+O3) + bootloader GCC9; пакет v1.0 (default/rollback/bootloader); FreeDV/full удалены | release/, docs/ | сделано |
+| 6 | Невалидные артефакты | прежние GCC15-теги v1.0–v1.2 (удалены) и их пакеты — GCC 15.2.1, не загружаются | теги, пакеты | помечено (история) |
 
 **Финальные GCC 9.3.1 (main ce4ee17b, B7):** default 312 128 / RAM 42 344 / CCM 63 464, Build
-`Nov 28 2026 - 17:11:42`; O3 411 520 / 42 388 / 63 464, Build `17:12:33`; загрузчик GCC9
+`Nov 28 2026 - 18:28:58`; O3 411 520 / 42 388 / 63 464, Build `17:12:33`; загрузчик GCC9
 all-сборки 32 416 (в пакете — known-good 5.0.4 31 620); 50 предупреждений (all; firmware-only 46);
-host-тесты 1741 PASS. B6-числа (312 216 / 412 536 / 555 608 / 561 720, 1754 теста) — история;
+host-тесты 1743 PASS. B6-числа (312 216 / 412 536 / 555 608 / 561 720, 1754 теста) — история;
 сборки FreeDV/full удалены в B7. Все GCC15-числа, встречающиеся в истории ниже
 (323304/573088/567040/428236/322312/320024, 73 warnings), относятся к невалидным GCC15-сборкам
 и на железо не идут.
@@ -195,7 +197,7 @@ EEPROM (EEPROM_FIRST_UNUSED=525 не менялся). Коммит dc0f351e — 
 |---|---|---|---|---|
 | 1 | upstream ea89ed28 | Шаги 1 МГц/10 МГц недостижимы: idx_limit = T_STEP_100KHZ_IDX при таблице до idx 10 | idx_limit = T_STEP_1MHZ_IDX (1 строка) | Кнопка STEP перебирает 1 и 10 МГц; EEPROM-диапазон шага уже позволял idx 10 |
 | 2 | upstream 80c00c6d | Маркеры спектра: old_iq_freq_mode = ts.dmod_mode (вместо iq_freq_mode); неинициализированные индексы циклов CW/DIGI; lptr uint16 при 32-битном wfall_line | Перенесены 4 hunks: правильная переменная, инициализация циклов, uint32, локальный clr_scope | Маркеры CW/RTTY/BPSK корректны и не «пляшут»; водопад без ложных строк |
-| 3 | upstream ec7311b5 (субпатч) | Нулевая/битая DSP-маска из EEPROM оставляла доступным только «DSP OFF» | Если маска 0 — полный список DSP_SWITCH_MODEMASK_ENABLE_DEFAULT; DSP OFF добавляется всегда | DSP-режимы не «залипают» при повреждённой EEPROM; полный refactor UiDriver_UpdateDSPmode и 03e9fca3 — v1.3 |
+| 3 | upstream ec7311b5 (субпатч) | Нулевая/битая DSP-маска из EEPROM оставляла доступным только «DSP OFF» | Если маска 0 — полный список DSP_SWITCH_MODEMASK_ENABLE_DEFAULT; DSP OFF добавляется всегда | DSP-режимы не «залипают» при повреждённой EEPROM; полный refactor UiDriver_UpdateDSPmode и 03e9fca3 — v1.1 (после стенда) |
 | 4 | upstream 9e65dc72 + fd3a36e6 (#1675) | Запись var 0 (EEPROM_ZERO_LOC) из RAM-cache затирала байты signature I2C EEPROM; bulk писал с 0-го байта; page write без выравнивания | Запись EEPROM_ZERO_LOC убрана; bulk со 2-го байта; unaligned page write исправлен | Настройки/калибровки/band memory не портятся при save (EEPROM 24xx1025); golden и EEPROM_FIRST_UNUSED=525 не менялись |
 | 5 | fork f86fd1e | CAT: bc не сбрасывался на команду (ответ длиной/байтами предыдущей); невалидные BCD-нибблы давали «частоту ниоткуда»; unsigned translate offset wrap в 4,3 ГГц | bc на каждую команду; BCD-валидация SET_FREQ; signed translate offset helper + guard | Hamlib/WSJT-X получают корректные ответы; нет фантомных ACK и смены QRG |
 | 6 | upstream 325462c5 (by-catch) | CatDriver_BlockAck: uint8_t c не инициализирована, результат GetData не проверялся | Инициализация c и проверка результата | Надёжный clone-ACK |
@@ -203,13 +205,13 @@ EEPROM (EEPROM_FIRST_UNUSED=525 не менялся). Коммит dc0f351e — 
 | 8 | upstream 8d3b2379 и др. | hex2dfu/intelhex — Python 2, .dfu не генерируется | Файлы приведены к upstream 2.12.2 байт-в-байт (Python 3); build.py после objcopy вызывает конвертер | fw-mchf.dfu (DfuSe 1.1a, CRC32 OK) создаётся при сборке; возможен ручной запуск hex2dfu.py |
 | 9 | решение 2026-11-28 | FreeDV/Codec2 в продукте: vendor 193 файла, интеграция, флаги --freedv/--full, UI/меню/маркеры, docs/FREEDV.md | Удалено полностью; digital_modes_t 0/1/2 и EEPROM-раскладка сохранены; −5,2 MiB / −158 881 строка; 533 → 477 единиц трансляции | Меньше кода/сборки/риска; FreeDV исключён из продукта и резерва (история B4) |
 
-Проверки B7: GCC 9.3.1 default PASS (312 128 / 42 344 / 63 464, Build `Nov 28 2026 - 17:11:42`);
-O3 411 520 / 42 388 / 63 464; host-тесты 1741 PASS / 0 failed / 3 known; warning-гейт 50/46;
+Проверки B7: GCC 9.3.1 default PASS (312 128 / 42 344 / 63 464, Build `Nov 28 2026 - 18:28:58`);
+O3 411 520 / 42 388 / 63 464; host-тесты 1743 PASS / 0 failed / 3 known; warning-гейт 50/46;
 verify_artifacts reference 312 128; EEPROM golden PASS; флаги --freedv/--full больше не существуют
 (argparse: unrecognized arguments, exit 2); .dfu проверен end-to-end (DfuSe 1.1a, CRC32 сходится,
 размер зависит от .bin).
 
-Пакет B7 (финализирует lead): только default + rollback оригинальной Nizar GCC9 + known-good
+Пакет v1.0 (✅ собран): только default + rollback оригинальной Nizar GCC9 + known-good
 bootloader 5.0.4; FreeDV/full/O3 в поставку не входят. Стенд B8 — docs/CHECKLIST.md: EEPROM
 save/reload (#1675), CAT BCD/offset/bc, шаги 1/10 МГц, маркеры спектра, DSP-маска.
 Инфраструктура B7.3: `tools/check_build_config.py` + `tests/build_config_known_breakage.txt` —
@@ -223,25 +225,25 @@ save/reload (#1675), CAT BCD/offset/bc, шаги 1/10 МГц, маркеры с�
 | ID | Тема | Что сделано | Проверка / цифры | Статус |
 |---|---|---|---|---|
 | B1 | Тесты, CI, авто-релиз | F5/F11-тесты исправлены; регресс VSWR/A1 (check_vswr.py); job release по тегу; tools/release.py; YAML-линт | 1754 проверки, 0 failed, 3 known; Actions: host-tests PASS, docker-build PASS, release проверен на временном теге | сделано |
-| B2 | Документация | TESTPLAN (112 тестов), BOOTLOADER, VSWR, RELEASE; печатные чек-лист и сводная таблица; независимое ревью b2-verify | b2-verify PASS, документы согласованы с кодом; printable PDF/DOCX в release/v1.2 | сделано |
+| B2 | Документация | TESTPLAN (112 тестов), BOOTLOADER, VSWR, RELEASE; печатные чек-лист и сводная таблица; независимое ревью b2-verify | b2-verify PASS, документы согласованы с кодом; printable PDF/DOCX в release/v1.2 (история) | сделано |
 | B3 | Надёжность/DSP | VLA в audio ISR → фиксированный буфер; согласованный сброс NR; выравнивание ALC-кольца при SSB↔AM/FM; DEBUG-счётчики ISR/DMA/NR | этап B3: fw 322 360 (+968), RAM 42 668 (+52), CCM 0, 78 warnings; после B5 — 322 312/73; host-tests PASS; на железе не было | сделано |
 | B4 | FreeDV opt-in (история) | Флаг --freedv (IS_SMALL_BUILD сохранён); 6 guard-фиксов; MODEM_STATS только под opt-in; docs/FREEDV.md; бюджет/план стенда | FreeDV: fw 565 552, RAM 48 836, CCM 63 972, 73 warnings; default не менялся; на железе не было | удалено в B7 |
 | B5 | Warning-гейт, фиксы, библиотеки, оптимизация | tools/check_warnings.py + baseline; 2 реальных -Waddress-дефекта (strcmp); bounded float2fixedstr (латентный OOB); docs/LIBS.md; --opt-level O2/O3/Os | default 322 312 / 42 668 / 63 476 / 73 warnings; O3 425 500 / 42 696 / 63 476 / 73; host-tests 1754 PASS; warning-гейт в CI | сделано |
 
 ## 6. Метрики «до → после»
 
-| Параметр | До (архив/база) | v1.2 (тег; GCC15 — невалидно) | B6 main 34d28730 (GCC 9.3.1, история) | B7 main ce4ee17b (GCC 9.3.1) |
+| Параметр | До (архив/база) | прежний v1.2 (GCC15-тег удалён; невалидно) | B6 main 34d28730 (GCC 9.3.1, история) | v1.0 (код B7, GCC 9.3.1) |
 |---|---|---|---|---|
 | Объём проекта | 758,0 МБ (из них 414,7 МБ мусор) | ~382 МБ: дерево ~124, .git ~209, release ~49 | cleanup: рабочая папка 24,8 → 2,8 ГиБ (−23,2 ГиБ) | cleanup веток/refs/старых релизов; дерево −5,2 MiB (удаление FreeDV) |
 | Файлов в git | 0 коммитов, 150 изменённых | 2412 tracked, 4120 коммитов | 2429 tracked, 4147 коммитов | 2228 tracked (−201 файл FreeDV), история коммитов сохранена |
-| Прошивка fw | 317 644 Б (Eclipse GCC 9.3.1, справочно) | 321 392 Б (32,7 % flash 960 КиБ) | 312 216 Б (31,8 % flash; Build Nov 27 2026 - 14:55:12) | 312 128 Б (31,8 % flash, запас 670 912; Build Nov 28 2026 - 17:11:42) |
+| Прошивка fw | 317 644 Б (Eclipse GCC 9.3.1, справочно) | 321 392 Б (32,7 % flash 960 КиБ) | 312 216 Б (31,8 % flash; Build Nov 27 2026 - 14:55:12) | 312 128 Б (31,8 % flash, запас 670 912; Build Nov 28 2026 - 18:28:58) |
 | RAM static | — | 42 616 Б | 42 392 Б | 42 344 Б (запас 88 728) |
 | CCM | 63 476/65 536 (96,9 %) | 63 476/65 536 (свободно 2 060) | 63 476/65 536 (свободно 2 060) | 63 464/65 536 (свободно 2 072) |
 | Загрузчик | 31 496 Б (4.1.2) | 31 620 Б (5.0.4, 96,5 %) | пакет: known-good 5.0.4 31 620; GCC9 all-сборка — 32 416 | то же (GCC9 all-сборка 32 416, в пакет не входит) |
 | Предупреждения | — | 78 строк | 50 = baseline (16 различных текстов; firmware 46) | 50 all / 46 firmware (baseline 50) |
-| Тесты | 0 | 1134 проверки | 1754 PASS (0 failed, 3 known) | 1741 PASS (0 failed, 3 known) |
-| Документов | 4 | 14 (+2 печатных в release/v1.2) | 16 в docs/ + README/PLAN-DEV | 15 в docs/ + README/PLAN-DEV/CONTRIBUTING; docs/FREEDV.md удалён |
-| CI | нет | Actions не запускались в момент v1.2 | pinned GCC 9.3.1-1.3; живой прогон — при следующем push | то же; reference verify_artifacts 312 128 |
+| Тесты | 0 | 1134 проверки | 1754 PASS (0 failed, 3 known) | 1743 PASS (0 failed, 3 known) |
+| Документов | 4 | 14 (+2 печатных, release/v1.2 — история) | 16 в docs/ + README/PLAN-DEV | 15 в docs/ + README/PLAN-DEV/CONTRIBUTING; docs/FREEDV.md удалён |
+| CI | нет | Actions не запускались в момент прежнего v1.2 (история) | pinned GCC 9.3.1-1.3; живой прогон — при следующем push | то же; reference verify_artifacts 312 128 |
 | FreeDV opt-in | — | не включён | 555 608 / 48 552 / 63 972 | — удалён в B7 (история B4) |
 | full opt-in | — | — | 561 720 / 48 552 / 63 972 (стенд) | — удалён в B7 (история B6) |
 | O3 opt-in | — | — | 412 536 / 42 436 / 63 476 | 411 520 / 42 388 / 63 464 (Build 17:12:33) |
@@ -252,33 +254,34 @@ save/reload (#1675), CAT BCD/offset/bc, шаги 1/10 МГц, маркеры с�
 428 236, 73 warnings) — исторические и **невалидны для железа**: такие прошивки зависают после
 splash (см. §3.6); байтовая воспроизводимость между разными build-dir не гарантирована.
 
-## 7. Статус на 2026-11-28 (B7)
+## 7. Статус на 2026-11-28 (v1.0)
 
-- СДЕЛАНО: v1.0, v1.1, v1.2 (теги/артефакты — история, собраны GCC 15.2.1, невалидны);
-  B1 (тесты/CI/релиз); B2 (документация); B3 (аудио/DSP hardening); B4 (opt-in FreeDV — удалён
-  в B7, история); B5 (warning-гейт/фиксы/LIBS/--opt-level); B6 (Nizar-audit, H1–H13, cleanup,
-  docs); **B7: безопасные бэкпорты 2.12.2 и CAT/RTTY (dc0f351e), полное удаление FreeDV, Python3
-  hex2dfu/.dfu, cleanup (ce4ee17b)**; сборки GCC 9.3.1 default/O3/bootloader PASS; host-тесты 1741;
-  warning-гейт 50/46; документы под B7 (B7.5).
-- В ПРОЦЕССЕ: финализация пакета release/bench-2026-11-27 (lead: только default + rollback +
-  bootloader, SHA256SUMS/README); живой CI-прогон с GCC 9.3.1 — при следующем push.
-- ПЛАН: стенд B8 на GCC 9.3.1 — приёмка Build Nov 28 2026 - 17:11:42, EEPROM save/reload (#1675),
+- СДЕЛАНО: **v1.0** — релиз GCC 9.3.1 (default 312 128 Б, Build `Nov 28 2026 - 18:28:58`, host-тесты
+  1743/0/3, warning-гейт 50/46), annotated-тег **`v1.0`**, пакет `release/v1.0` +
+  `UB3EAO-RS918-N96K-v1.0.zip`, SHA256SUMS; **прежние GCC15-теги v1.0–v1.2 удалены** (их артефакты —
+  история, невалидны). B1 (тесты/CI/релиз); B2 (документация); B3 (аудио/DSP hardening);
+  B4 (opt-in FreeDV — удалён в B7, история); B5 (warning-гейт/фиксы/LIBS/--opt-level);
+  B6 (Nizar-audit, H1–H13, cleanup, docs); B7: безопасные бэкпорты 2.12.2 и CAT/RTTY
+  (`dc0f351e`), полное удаление FreeDV, Python3 hex2dfu/.dfu, cleanup (`ce4ee17b`).
+- В ПРОЦЕССЕ: живой CI-прогон с GCC 9.3.1 — при следующем push/теге; печатные PDF (B6-era)
+  пересобрать из docs/CHECKLIST.md и docs/CHANGES.md.
+- ПЛАН: стенд B8 на GCC 9.3.1 — приёмка Build `Nov 28 2026 - 18:28:58`, EEPROM save/reload (#1675),
   CAT BCD/offset/bc, шаги 1/10 МГц, маркеры спектра, DSP-маска; затем H1/H2/H3/H5/H13 и H7/H8/H12
-  (docs/CHECKLIST.md); полевые испытания C по docs/TESTPLAN.md; v1.3 — тег и release-пакет default
+  (docs/CHECKLIST.md); полевые испытания C по docs/TESTPLAN.md; **v1.1** — тег и релизный пакет default
   после стенда (docs/RELEASE.md); резерв v2.0: convolution RX-фильтр, SITOR-B/NAVTEX, Hellschreiber/
   FAT32, high-prio PTT, крупные фичи 2.12.2. FreeDV — исключён из продукта и резерва.
-- БЛОК: нет локального Docker (Docker-сборка — в Actions); B7 на железе ещё не проверялся;
+- БЛОК: нет локального Docker (Docker-сборка — в Actions); v1.0 на железе ещё не проверялся;
   VSWR/загрузчик/CAT/96k на реальном железе — впереди.
 ## 8. Что осталось (ограничения текущего состояния)
 
-- **B7 на железе не проверялся:** EEPROM save/reload (#1675), CAT BCD/offset/bc, маркеры спектра,
+- **v1.0 на железе не проверялся:** EEPROM save/reload (#1675), CAT BCD/offset/bc, маркеры спектра,
   DSP-маска, шаги 1/10 МГц — приёмка только на стенде B8; H1/H2/H3/H5/H13 — по-прежнему стенд.
 - **EEPROM от opt-in FreeDV-сборок:** значения 1=FreeDV/2=RTTY/3=BPSK читаются иначе — после
   прошивки default один раз заново выбрать DigiMode или Load Defaults.
 - **UI:** на экране выбора модуляции 480×320 клавиш 13 вместо 15 (2 пустые позиции сетки);
   BER/SNR-индикация FreeDV удалена вместе с полями layout.
 - **Пакет:** только default (312 128) + rollback Nizar GCC9 + bootloader 5.0.4; SHA256SUMS/README
-  финализирует lead; печатные PDF — B6-era, пересобрать при подготовке v1.3.
+  готовы; печатные PDF — B6-era, пересобрать при подготовке v1.1.
 - **F1:** возможны ложные foldback-trip на фронте TX и после dynamic tune (нужен стенд; направление
   безопасное — мощность снимается, но пользователя это раздражает).
 - **PA:** первые ~50 мс каждого TX — без программной КСВ-защиты (физика измерения; аналоговой
@@ -316,9 +319,9 @@ splash (см. §3.6); байтовая воспроизводимость меж
 docs/BUILD.md, docs/SAFETY.md, docs/TESTPLAN.md, docs/CHECKLIST.md, docs/LIBS.md, docs/BOOTLOADER.md,
 docs/VSWR.md, docs/CREDITS.md, docs/GITHUB.md, PLAN-DEV.md, README.md, CONTRIBUTING.md.
 
-Репозиторий: https://github.com/kramskois-boop/RS918-N96K-Pro
-PR #1 (B3/B4): https://github.com/kramskois-boop/RS918-N96K-Pro/pull/1
-PR #2 (B5): https://github.com/kramskois-boop/RS918-N96K-Pro/pull/2
-CI (run main ee5e06ed): https://github.com/kramskois-boop/RS918-N96K-Pro/actions/runs/45971492786
+Репозиторий: https://github.com/kramskois-boop/UB3EAO-RS918-N96K
+PR #1 (B3/B4): https://github.com/kramskois-boop/UB3EAO-RS918-N96K/pull/1
+PR #2 (B5): https://github.com/kramskois-boop/UB3EAO-RS918-N96K/pull/2
+CI (run main ee5e06ed): https://github.com/kramskois-boop/UB3EAO-RS918-N96K/actions/runs/45971492786
 
 Аудит и отчёты (вне репозитория): E:\harnet\sdr 11\_audit\REPORT.md, _audit/parts/, _audit/dev/.

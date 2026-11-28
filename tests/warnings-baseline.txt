@@ -1,4 +1,4 @@
-# RS918 N96K-Pro firmware warning baseline.
+# UB3EAO RS918 N96K firmware warning baseline.
 #
 # Used by tools/check_warnings.py to stop NEW compiler/linker warnings
 # from being added unnoticed.  Warnings that disappear are fine (the

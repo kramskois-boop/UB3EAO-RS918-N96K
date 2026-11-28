@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""check_warnings.py - compiler warning gate for the RS918 N96K-Pro firmware.
+"""check_warnings.py - compiler warning gate for the UB3EAO RS918 N96K firmware.
 
 tools/build.py writes every compiler/linker warning to <build-dir>/warnings.log.
 This script normalizes those lines and compares them with the checked-in
@@ -134,7 +134,7 @@ def load_baseline(path):
 
 def write_baseline(path, counts, log_path):
     lines = [
-        "# RS918 N96K-Pro firmware warning baseline.",
+        "# UB3EAO RS918 N96K firmware warning baseline.",
         "#",
         "# Used by tools/check_warnings.py to stop NEW compiler/linker warnings",
         "# from being added unnoticed.  Warnings that disappear are fine (the",

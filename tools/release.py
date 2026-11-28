@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""release.py - assemble the release/vX directory for the RS918 N96K-Pro.
+"""release.py - assemble the release/vX directory for the UB3EAO RS918 N96K.
 
 Takes the artifacts produced by "tools/build.py all" (or downloaded from the
 CI "docker-build" job) and builds the release directory that is attached to a
@@ -301,7 +301,7 @@ def render_template(version, summary, files, known_good, warnings_lines,
     lines = []
     add = lines.append
 
-    add("# RS918 N96K-Pro %s — release" % version)
+    add("# UB3EAO RS918 N96K %s — release" % version)
     add("")
     add("> Сгенерировано `tools/release.py`; TODO-пункты шаблона нужно "
         "заполнить перед публикацией. Цифры взяты из `%s`."
@@ -567,7 +567,7 @@ def print_summary(result):
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="release.py",
-        description="Pack the RS918 N96K-Pro release directory from build "
+        description="Pack the UB3EAO RS918 N96K release directory from build "
                     "artifacts (stdlib only).",
         epilog="see docs/RELEASE.md for the release procedure")
     parser.add_argument("--version", required=True,

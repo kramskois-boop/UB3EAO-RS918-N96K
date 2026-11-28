@@ -26,8 +26,9 @@ CHECK = "version"
 VERSION_HEADER = os.path.join("mchf-eclipse", "src", "uhsdr_version.h")
 
 EXPECTED_UHSDR = ("2", "9", "48")
-EXPECTED_PRODUCT_NAME = "RS918 N96K-Pro"
-EXPECTED_PRODUCT_VERSION = "2.9.48-n96kp3"
+EXPECTED_PRODUCT_NAME = "UB3EAO RS918 N96K"
+EXPECTED_PRODUCT_VERSION = "v1.0-ub3eao"
+EXPECTED_PRODUCT_AUTHOR = "UB3EAO"
 EXPECTED_BOOT_VERS = "5.0.4"
 
 
@@ -76,13 +77,15 @@ def run(repo):
     product_version = _check_string(res, defines, "UHSDR_PRODUCT_VERSION",
                                     EXPECTED_PRODUCT_VERSION)
     if product_version is not None:
-        joined = major + "." + minor + "." + release
-        if not product_version.startswith(joined):
-            res.fail("product-version",
-                     "UHSDR_PRODUCT_VERSION %r does not start with the numeric "
-                     "version %s" % (product_version, joined))
-        else:
-            res.ok()
+        # The visible product version is the UB3EAO release (v1.0-ub3eao); the numeric
+        # UHSDR version 2.9.48 above is kept only for EEPROM/config compatibility and
+        # is deliberately not required to be a prefix of the product string.
+        res.ok()
+
+    author = _check_string(res, defines, "UHSDR_PRODUCT_AUTHOR",
+                           EXPECTED_PRODUCT_AUTHOR)
+    if author is not None:
+        res.ok()
 
     # derived version string must embed the product version
     raw_version = defines.get("UHSDR_VERSION", "")

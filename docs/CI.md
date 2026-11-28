@@ -1,7 +1,7 @@
 # CI и воспроизводимая сборка (Docker)
 
 > N96K P2-2 + релизная автоматизация B1. Этот документ описывает
-> автоматические проверки репозитория **RS918 N96K-Pro**: сборку прошивки в
+> автоматические проверки репозитория **UB3EAO RS918 N96K**: сборку прошивки в
 > Docker с зафиксированным тулчейном **GCC 9.3.1**, хост-тесты ЦОС-таблиц и упаковку
 > GitHub Release. С B7 продукт собирается **только в default-конфигурации** (FreeDV/Codec2
 > удалён), опциональная `-O3`-сборка локальная и в CI не входит. Настройка собственного
@@ -13,7 +13,7 @@
 
 | Проверка | Где | Что ловит |
 |---|---|---|
-| Хост-тесты ЦОС-таблиц | `tests/run_all.py` | несоответствие `numTaps`/`numStages` длинам таблиц, nan/inf и нулевые коэффициенты, таблицы IQ-фильтров, отсутствие файла фильтра в `files.mak` (регрессия P0-2), инварианты версии/продукта, карту EEPROM, инварианты VSWR/PA (P0-4/A1); сейчас **1741 проверка, 0 failed, 3 known** |
+| Хост-тесты ЦОС-таблиц | `tests/run_all.py` | несоответствие `numTaps`/`numStages` длинам таблиц, nan/inf и нулевые коэффициенты, таблицы IQ-фильтров, отсутствие файла фильтра в `files.mak` (регрессия P0-2), инварианты версии/продукта, карту EEPROM, инварианты VSWR/PA (P0-4/A1); сейчас **1743 проверка, 0 failed, 3 known** |
 | Сборка прошивки | `docker build .` | что дерево собирается фиксированным **GCC 9.3.1** **с нуля**; проверяются `fw-mchf`/`bl-mchf`, бюджеты flash/RAM/CCM, reference-размер. **GCC 15.2.1 не годится:** его прошивки на железе зависают после splash (см. §4) |
 | Генерация `.dfu` | `tools/build.py` (в образе) | после `objcopy -O ihex` вызывается Python3 `hex2dfu` (upstream 2.12.2) и создаются `fw-mchf.dfu`/`bl-mchf.dfu` (DfuSe 1.1a); генерация best-effort — при сбое сборка не падает (см. §4.1). В артефакты CI `.dfu` пока не выгружается |
 | Предупреждения компилятора | `tools/check_warnings.py` + `tests/warnings-baseline.txt` | новые/усилившиеся предупреждения GCC и линкера относительно baseline (warning-гейт); baseline — **50 предупреждений, 16 текстов**, исчезновение известных предупреждений допускается |
@@ -64,12 +64,12 @@ python3 tests/run_all.py
 | `check_filters.py` — 485 (+1 known) | все `arm_fir_*`/`arm_iir_lattice_*` дескрипторы в `mchf-eclipse/drivers/audio/filters/*.c`: `numTaps == len(pCoeffs)`, `numStages == len(pkCoeffs)`, `len(pvCoeffs) == numStages+1`, `pState` (если задан inline) = `2*numStages`; массивы дескрипторов (`FirZoomFFTDecimate[6]`) — поэлементно и против `extern ...[N]`; все коэффициенты конечны (нет nan/inf), не переполняют float32, таблица не «все нули» |
 | `check_iq.py` — 176 | большие таблицы Низара: `iq_tx_filter.c` (`IQ_FilterDescriptor`, `.i`/`.q` = `.num_taps`), `iq_rx_filter.c`, `iq_rx_filter_am.c` — размеры массивов = объявленным, сверка с `extern` в `filters.h` и с `FilterPathInfo` в `audio_filter.c` |
 | `check_files_mak.py` — 4 | каждый `drivers/audio/filters/*.c` есть в `SRC` из `files.mak` (в т.ч. `iir_2_8k.c`, `iir_16k5_96ks.c` — регрессия P0-2); нет «мёртвых» путей |
-| `check_versions.py` — 12 | `UHSDR_VER_*` = 2.9.48 (не менять!), `UHSDR_PRODUCT_VERSION = 2.9.48-n96kp3`, `UHSDR_PRODUCT_NAME`, GPLv3, атрибуция `df8oe/UHSDR`; `UHSDR_BOOT_VERS = 5.0.4` — единственное допустимое значение, 4.1.2 больше не принимается как KNOWN (F5 исправлен: `ACCEPTED_BOOT_VERS` убран, откат версии загрузчика даёт FAIL) |
+| `check_versions.py` — 12 | `UHSDR_VER_*` = 2.9.48 (не менять!), `UHSDR_PRODUCT_VERSION = v1.0-ub3eao`, `UHSDR_PRODUCT_NAME`, GPLv3, атрибуция `df8oe/UHSDR`; `UHSDR_BOOT_VERS = 5.0.4` — единственное допустимое значение, 4.1.2 больше не принимается как KNOWN (F5 исправлен: `ACCEPTED_BOOT_VERS` убран, откат версии загрузчика даёт FAIL) |
 | `check_eeprom.py` — 952 | карта EEPROM: `MAX_VAR_ADDR = EEPROM_FIRST_UNUSED-1 < NB_OF_VAR`, уникальность адресов, диапазон `[0, MAX_VAR_ADDR]`, наличие `#error`-стража в `ui_configuration.h`, все `EEPROM_*`, на которые ссылается `ui_configuration.c`, определены; сравнение с `eeprom_descriptor_map.txt` |
 | `check_vswr.py` — 92 | инварианты защиты VSWR/PA (P0-4/A1, safety-код): константы/hysteresis state machine, порог из EEPROM-дескриптора, A1-инвариант (`PA_LEVEL_MINIMAL` при foldback), guard деления и клампы, снятие recovery только на минимальном drive, индикация `SWR!`, блокировка TX вне любительских бендов |
 | `check_audio.py` — 20 (+2 known) | статические biquad-инстансы в `audio_driver.c`: `pCoeffs = 5*numStages`, `pState = 4*numStages` |
 
-Итог запуска (B7): `1741 checks passed, 0 failed, 3 known, 0 skipped` → `RESULT: PASS`
+Итог запуска (B7): `1743 checks passed, 0 failed, 3 known, 0 skipped` → `RESULT: PASS`
 (в B6 было 1754, после B7 Batch1+2 — 1752; текущий счёт — после удаления FreeDV и правок B7; история).
 
 **Известные дефекты** (`tests/known_issues.py`): найденные, но не входящие в
@@ -114,7 +114,7 @@ python3 tests/run_all.py
    **15.2.1**, на RS-918 запускаются, показывают splash и кратковременно UI, после
    чего **зависают** (оба LED); сборка того же кода GCC 9.3.1 работает. Причина —
    разница компилятора/LTO (UB в коде Nizar). Поэтому CI-образ и все релизы/пакеты
-   фиксируются на 9.3.1-1.3; прежние v1.0–v1.2 и любые GCC15-сборки невалидны.
+   фиксируются на 9.3.1-1.3; прежние GCC15-теги v1.0–v1.2 (удалены) и любые GCC15-сборки невалидны.
 
 2. **build** — копирует `mchf-eclipse/`, `tools/`, `tests/`, `docker/`,
    запускает `python3 tests/run_all.py`, затем `python3 tools/build.py all`,
@@ -219,7 +219,7 @@ python tools/check_workflow.py .github/workflows/build.yml
 CI-артефактов:
 
 ```bash
-python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
+python tools/release.py --version v1.1 --build-dir build --out release/v1.1 \
     [--notes PATH] [--known-good path/to/bl-mchf-4.1.2-known-good.bin] [--force]
 ```
 
@@ -228,14 +228,14 @@ python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
 * `build-summary.json`, `compile_commands.json`, `warnings.log` (если лога нет,
   создаётся пустой); опционально known-good загрузчик через `--known-good`.
   Сейчас константа скрипта ориентирована на прежний **4.1.2** (31 496 Б): в
-  CI-артефактах known-good нет, поэтому без флага файл не включается. Текущий
-  стендовый пакет B7 собирается вручную и содержит known-good **5.0.4 31 620 Б** —
+  CI-артефактах known-good нет, поэтому без флага файл не включается. Пакет
+  v1.0 собран вручную и содержит known-good **5.0.4 31 620 Б** —
   если `release.py` должен упаковывать именно его, константу `KNOWN_GOOD_NAME/SIZE/SHA256`
   нужно обновить (известное ограничение, §7);
 * `RELEASE-NOTES.md` — из `--notes`, затем из `docs/release-notes/<version>.md`
   (если файл есть), иначе шаблон с TODO-маркерами;
 * `SHA256SUMS.txt` — HEX в верхнем регистре, два пробела, сортировка без учёта
-  регистра (как в прежних релизах v1.0–v1.2): **13 строк** в полном локальном наборе
+  регистра (как в прежних GCC15-релизах; их теги удалены): **13 строк** в полном локальном наборе
   (с known-good), **12** — без него; сам файл в список не входит;
 * размеры и бюджеты перепроверяются `docker/verify_artifacts.py` (subprocess;
   пропускается, если каталог не похож на сырой `build/`, и при `--no-verify`);
@@ -245,7 +245,7 @@ python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
 
 ### 5.2. Статус: Actions запускались (2026-11-27, история GCC 15.2.1)
 
-Репозиторий опубликован: <https://github.com/kramskois-boop/RS918-N96K-Pro> (public).
+Репозиторий опубликован: <https://github.com/kramskois-boop/UB3EAO-RS918-N96K> (public).
 Исторический живой прогон workflow после первого push в `main` (тогда тулчейн был GCC 15.2.1):
 
 | Job | Результат | Детали |
@@ -256,13 +256,14 @@ python tools/release.py --version v1.3 --build-dir build --out release/v1.3 \
 
 Job `release` проверен отдельно на временном теге `v0.0.0-citest`: `download-artifact` →
 `tools/release.py` → `sha256sum -c` → `softprops/action-gh-release` — **success**,
-GitHub Release с артефактами создан; после проверки тестовый релиз и тег удалены
-(в репозитории остаются git-теги `v1.0`, `v1.1`, `v1.2`; каталоги `release/v1.0–v1.2`
-удалены при cleanup 2026-11-28).
+GitHub Release с артефактами создан; после проверки тестовый релиз и тег удалены.
+Прежние GCC15-теги `v1.0`, `v1.1`, `v1.2` удалены и заменены новым annotated-тегом
+`v1.0`; каталоги прежних релизов удалены при cleanup 2026-11-28, пакет `release/v1.0`
+создан заново под v1.0.
 
 **Последующие прогоны B3/B4/B5** (тот же GCC 15.2.1): PR #1 (B3/B4)
 и PR #2 (B5) влиты 2026-11-27, срез `ee5e06ed`. Последний прогон на `ee5e06ed`
-([run 45971492786](https://github.com/kramskois-boop/RS918-N96K-Pro/actions/runs/45971492786)):
+([run 45971492786](https://github.com/kramskois-boop/UB3EAO-RS918-N96K/actions/runs/45971492786)):
 `host-tests` — **success** (10 с), `docker-build` с warning-гейтом — **success** (2 мин 3 с),
 `release` — skipped (не тег). Эти прогоны относятся к GCC 15.2.1, чьи прошивки
 на железе **зависают**, т.е. подтверждают только работоспособность пайплайна.
@@ -393,10 +394,9 @@ baseline. Если известные предупреждения исчезл�
   (§4.1: `hex2dfu --version`, `cmp` повторной конвертации, структура DfuSe/CRC32).
   Чтобы `.dfu` публиковался, нужно добавить его в эти списки.
 * **`tools/release.py` и known-good загрузчик**: константы скрипта
-  (`KNOWN_GOOD_NAME/SIZE/SHA256`) описывают прежний 4.1.2 (31 496 Б), а стендовый
-  пакет B7 содержит known-good 5.0.4 (31 620 Б). Если релизный flow должен
-  упаковывать 5.0.4, константы нужно обновить; сейчас пакет собирается вручную
-  (lead).
+  (`KNOWN_GOOD_NAME/SIZE/SHA256`) описывают прежний 4.1.2 (31 496 Б), а пакет
+  v1.0 содержит known-good 5.0.4 (31 620 Б). Если релизный flow должен
+  упаковывать 5.0.4, константы нужно обновить; пакет v1.0 собран вручную.
 * В шапке `.github/workflows/build.yml` остался устаревший комментарий о тулчейне:
   фактический pinned-тулчейн задаётся `Dockerfile` — xPack GCC **9.3.1-1.3** (см. §4).
   Комментарий следует поправить при следующей правке workflow (на работу job'ов

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""run_all.py - host-side regression tests for the RS918 N96K-Pro firmware.
+"""run_all.py - host-side regression tests for the UB3EAO RS918 N96K firmware.
 
 These tests run on any machine with Python 3.8+ and no third-party packages.
 They do not build or execute the firmware: they parse the C sources and check

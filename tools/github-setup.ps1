@@ -1,6 +1,6 @@
 param(
     [string]$User,
-    [string]$Repo = "RS918-N96K-Pro",
+    [string]$Repo = "UB3EAO-RS918-N96K",
     [ValidateSet("https", "ssh")][string]$Protocol = "https",
     [switch]$Check,
     [switch]$Push,
@@ -97,6 +97,6 @@ Write-Host "  1. open https://github.com/$User/$Repo/actions - the host-tests an
 Write-Host "  2. settings -> Actions -> General: allow actions and, if the release job asks for it,"
 Write-Host "     set Workflow permissions to 'Read and write' (the release job uses contents: write)"
 Write-Host "  3. a firmware change is released by pushing a new tag, e.g.:"
-Write-Host "       git tag -a v1.3 -m 'RS918 N96K-Pro v1.3'"
+Write-Host "       git tag -a v1.3 -m 'UB3EAO RS918 N96K v1.3'"
 Write-Host "       git push origin v1.3"
 Write-Host "     the release job then builds, packs release/<tag> and publishes the GitHub Release."

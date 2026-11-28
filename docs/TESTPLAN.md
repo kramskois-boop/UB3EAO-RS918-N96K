@@ -1,23 +1,24 @@
-# Протокол приёмочных испытаний на столе — RS918 N96K-Pro (пакет B7, GCC 9.3.1)
+# Протокол приёмочных испытаний на столе — UB3EAO RS918 N96K (пакет v1.0, GCC 9.3.1)
 
-**Продукт:** RS918 N96K-Pro — форк UHSDR 2.9.48 (Nizar 3V8MN) для mcHF/RS-918, STM32F407.
-**Версия:** `2.9.48-n96kp3` (`fwv-2.9.48-n96kp3`), загрузчик **5.0.4**.
-**Сборка:** стендовый пакет B7 — `release/bench-2026-11-27/`: **GCC 9.3.1**, только `default/`; собран из `main` HEAD `ce4ee17b` (+ docs B7.5). Default fw **312 128 Б**, Build **`Nov 28 2026 - 17:11:42`**; rollback — оригинальная прошивка Nizar GCC9 **317 644 Б** (`Nov 24 2026 - 13:28:37`); загрузчик — known-good 5.0.4 **31 620 Б**; в пакете есть `.dfu` (DfuSe 1.1a), `README.md`, `SHA256SUMS.txt`.
-**Назначение:** проверить «что получилось» на реальном железе после прошивки пакета B7 (default, GCC 9.3.1): идентификацию, RX/TX, защиту по КСВ (главный блок этапа A), CAT/USB-аудио, B7-регрессии (EEPROM #1675, CAT, шаги 1/10 МГц, маркеры спектра, DSP-маска), устойчивость; собрать доказательства и, при необходимости, выполнить откат.
-**Статус документа:** рабочий протокол стенда B8 (B7-пакет). Названия меню/экранов, числовые ожидания и параметры сборки сверены по коду `mchf-eclipse/` (HEAD `ce4ee17b`) и по артефактам `release/bench-2026-11-27/`; ничего в коде не менялось. Ссылки на строки кода — ориентир: для B7-изменений проверены по HEAD, на старых участках номера могли сдвинуться при удалении FreeDV — истина в коде.
-**Связанные документы:** [docs/SAFETY.md](SAFETY.md) (обязательна к прочтению до передачи), [docs/BUILD.md](BUILD.md) (сборка/артефакты/прошивка), [docs/PATCHES.md](PATCHES.md) (каталог патчей и их статусов), [docs/VSWR.md](VSWR.md) (подробно о защите по КСВ, калибровка, матрица сценариев), [docs/BOOTLOADER.md](BOOTLOADER.md) (подробно о загрузчике 5.0.4, DFU, ошибках), [docs/RELEASE.md](RELEASE.md) (процесс релиза/упаковка), [docs/CHECKLIST.md](CHECKLIST.md) (полевой чек-лист B8), `README.md` пакета `release/bench-2026-11-27/`.
+**Продукт:** **UB3EAO RS918 N96K v1.0** — форк UHSDR 2.9.48 (Nizar 3V8MN) для mcHF/RS-918, STM32F407
+(автор — UB3EAO, соавторы — [CREDITS.md](CREDITS.md)).
+**Версия:** `v1.0-ub3eao` (`fwv-v1.0-ub3eao`), загрузчик **5.0.4**.
+**Сборка:** пакет v1.0 — `release/v1.0/`: **GCC 9.3.1**, только `default/`; собран из `main` HEAD `ce4ee17b` (+ docs v1.0). Default fw **312 128 Б**, Build **`Nov 28 2026 - 18:28:58`**; rollback — оригинальная прошивка Nizar GCC9 **317 644 Б** (`Nov 24 2026 - 13:28:37`); загрузчик — known-good 5.0.4 **31 620 Б**; в пакете есть `.dfu` (DfuSe 1.1a), `README.md`, `SHA256SUMS.txt`.
+**Назначение:** проверить «что получилось» на реальном железе после прошивки пакета v1.0 (default, GCC 9.3.1): идентификацию, RX/TX, защиту по КСВ (главный блок этапа A), CAT/USB-аудио, B7-регрессии (EEPROM #1675, CAT, шаги 1/10 МГц, маркеры спектра, DSP-маска), устойчивость; собрать доказательства и, при необходимости, выполнить откат.
+**Статус документа:** рабочий протокол стенда B8 (пакет v1.0). Названия меню/экранов, числовые ожидания и параметры сборки сверены по коду `mchf-eclipse/` (HEAD `ce4ee17b`) и по артефактам `release/v1.0/`; ничего в коде не менялось. Ссылки на строки кода — ориентир: для B7-изменений проверены по HEAD, на старых участках номера могли сдвинуться при удалении FreeDV — истина в коде.
+**Связанные документы:** [docs/SAFETY.md](SAFETY.md) (обязательна к прочтению до передачи), [docs/BUILD.md](BUILD.md) (сборка/артефакты/прошивка), [docs/PATCHES.md](PATCHES.md) (каталог патчей и их статусов), [docs/VSWR.md](VSWR.md) (подробно о защите по КСВ, калибровка, матрица сценариев), [docs/BOOTLOADER.md](BOOTLOADER.md) (подробно о загрузчике 5.0.4, DFU, ошибках), [docs/RELEASE.md](RELEASE.md) (процесс релиза/упаковка), [docs/CHECKLIST.md](CHECKLIST.md) (полевой чек-лист B8), `README.md` пакета `release/v1.0/`.
 **Внешние отчёты:** `_audit/dev/pa-vswr.md` (A1), `_audit/dev/p-verify3.md` (независимая проверка); B7 — `_audit/dev/gap-upstream-safe.md` (безопасные бэкпорты 2.12.2), `_audit/dev/b7-tooling-hex2dfu.md` (генерация `.dfu`), `_audit/dev/b7-freedv-removal.md` (**история:** удаление FreeDV в B7).
 
-> ⚠️ **Только GCC 9.3.1, только default-сборка (B7).** Сборки GCC 15.2.1 (v1.0–v1.2, прежние
-> пакеты) на железе **не загружаются**: splash → кратковременно UI → зависание (оба LED).
-> Стендовый пакет B7 — `release/bench-2026-11-27/` (**GCC 9.3.1**, main `ce4ee17b`): default fw
-> **312 128 Б**, Build `Nov 28 2026 - 17:11:42`, known-good загрузчик 5.0.4 **31 620 Б**;
+> ⚠️ **Только GCC 9.3.1, только default-сборка (v1.0).** Сборки GCC 15.2.1 (прежние GCC15-теги
+> v1.0–v1.2 — удалены; и их пакеты) на железе **не загружаются**: splash → кратковременно UI → зависание (оба LED).
+> Пакет v1.0 — `release/v1.0/` (**GCC 9.3.1**, main `ce4ee17b`): default fw
+> **312 128 Б**, Build `Nov 28 2026 - 18:28:58`, known-good загрузчик 5.0.4 **31 620 Б**;
 > rollback — оригинальная прошивка Nizar GCC9 **317 644 Б** (`Nov 24 2026 - 13:28:37`).
 > Сборок FreeDV/full/O3 в пакете **нет** (FreeDV удалён в B7; опций `--freedv`/`--full` больше нет —
 > `build.py` отвергает их с exit 2). Предупреждения: all-сборка 50 (baseline), firmware 46;
-> host-тесты 1741 PASS / 0 failed / 3 known. **Размеры/SHA/Build — только из `SHA256SUMS.txt`
+> host-тесты 1743 PASS / 0 failed / 3 known. **Размеры/SHA/Build — только из `SHA256SUMS.txt`
 > и README пакета**; процедуры RX/TX/VSWR/CAT/USB ниже не изменились, добавлены B7-проверки
-> (§4.2, §4.3, §4.8, §4.10, §7.1). Приёмка — в docs/CHECKLIST.md (Build `17:11:42` + интерфейс
+> (§4.2, §4.3, §4.8, §4.10, §7.1). Приёмка — в docs/CHECKLIST.md (Build `18:28:58` + интерфейс
 > не зависает).
 
 > **Стенд без антенны.** Все передачи — только в эквивалент 50 Ом (или согласованный эквивалент с контролируемым КСВ). Передача в антенну/эфир — только при наличии лицензии, вне задач этого протокола. При сомнениях — остановиться и записать наблюдение, а не «дожимать» тест.
@@ -55,10 +56,10 @@
 
 ### 0.3. Источник истины и согласованность документации
 
-Приоритет: **код `mchf-eclipse/` → артефакты `release/bench-2026-11-27/` (default/) → docs**. Исторические расхождения в `docs/BUILD.md` §5.1 и RELEASE-NOTES v1.2 (ПК видит диск; «автообновление») **исправлены коммитом `44b142bc`**; README текущего пакета и docs/BUILD.md согласованы с кодом.
+Приоритет: **код `mchf-eclipse/` → артефакты `release/v1.0/` (default/) → docs**. Исторические расхождения в `docs/BUILD.md` §5.1 и RELEASE-NOTES v1.2 (ПК видит диск; «автообновление») **исправлены коммитом `44b142bc`**; README текущего пакета и docs/BUILD.md согласованы с кодом.
 
 1. Загрузчик — **USB-хост**: он монтирует USB-накопитель, вставленный в трансивер (`bootloader_main.c:30-39` — «USB Host logical drive path», `f_mount` в `bootloader_main.c:144`, драйвер `usbh_diskio.c` в `f4-bootloader.mak`); `docs/BUILD.md` §5.1 описывает это так же.
-2. Обновление начинается только при удержании **BAND−** при включении; без неё загрузчик уходит в прошивку (`bootloader_main.c:339-359`). README пакета `release/bench-2026-11-27/` это отражает (USB-хост, BAND−).
+2. Обновление начинается только при удержании **BAND−** при включении; без неё загрузчик уходит в прошивку (`bootloader_main.c:339-359`). README пакета `release/v1.0/` это отражает (USB-хост, BAND−).
 
 ### 0.4. Безопасность (обязательный минимум)
 
@@ -85,8 +86,8 @@
 
 ### 1.1. Что какой файл значит
 
-Стендовый пакет B7 — `release/bench-2026-11-27/` (**GCC 9.3.1**, только default; собран из `main`
-HEAD `ce4ee17b` + docs B7.5). Структура и назначение файлов:
+Пакет v1.0 — `release/v1.0/` (**GCC 9.3.1**, только default; собран из `main`
+HEAD `ce4ee17b` + docs v1.0). Структура и назначение файлов:
 
 | Файл | Размер, Б | Назначение | Как использовать |
 |---|---:|---|---|
@@ -121,7 +122,7 @@ HEAD `ce4ee17b` + docs B7.5). Структура и назначение фай�
 **PowerShell — размеры и просмотр SHA из файла:**
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+cd "E:\harnet\sdr 11\UB3EAO_RS918_N96K\release\v1.0"
 Get-ChildItem -Recurse -File | Select-Object FullName,Length | Format-Table -AutoSize
 (Get-Item .\default\fw-mchf.bin).Length             # ожидается 312128
 (Get-Item .\default\fw-mchf.dfu).Length             # ожидается 312437
@@ -148,7 +149,7 @@ certutil -hashfile bootloader\bl-mchf-5.0.4.bin SHA256
 **PowerShell — автоматическая сверка всех файлов по `SHA256SUMS.txt` (рекомендуется):**
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+cd "E:\harnet\sdr 11\UB3EAO_RS918_N96K\release\v1.0"
 $dir = (Get-Location).Path
 Get-Content .\SHA256SUMS.txt | ForEach-Object {
   if ($_ -match '^([0-9A-Fa-f]{64})\s+(.+)$') {
@@ -164,7 +165,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 **Linux/WSL/Git Bash:**
 
 ```bash
-cd "release/bench-2026-11-27"   # из корня репозитория
+cd "release/v1.0"   # из корня репозитория
 sha256sum -c SHA256SUMS.txt     # ожидается: все строки OK
 ```
 
@@ -175,15 +176,15 @@ sha256sum -c SHA256SUMS.txt     # ожидается: все строки OK
 Строки версий в бинарниках проверяются **побайтово** (ASCII). `findstr` по бинарнику **не работает** (проверено: не находит), поэтому используйте PowerShell:
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+cd "E:\harnet\sdr 11\UB3EAO_RS918_N96K\release\v1.0"
 function Test-BinString([string]$path,[string]$s) {
   $txt = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($path))
   $i = $txt.IndexOf($s)
   if ($i -lt 0) { "ABSENT : $s" }
   else { "FOUND  : '{0}' @ offset {1} (0x{1:X})" -f $s, $i }
 }
-Test-BinString .\default\fw-mchf.bin              'fwv-2.9.48-n96kp3'
-Test-BinString .\default\fw-mchf.bin              'fwt-Nov 28 2026 - 17:11:42'
+Test-BinString .\default\fw-mchf.bin              'fwv-v1.0-ub3eao'
+Test-BinString .\default\fw-mchf.bin              'fwt-Nov 28 2026 - 18:28:58'
 Test-BinString .\default\fw-mchf.bin              'VSWR Protection'
 Test-BinString .\default\fw-mchf.bin              'Tune Power Level'
 Test-BinString .\default\fw-mchf.bin              'FreeDV'
@@ -194,12 +195,12 @@ Test-BinString .\rollback-nizar-gcc9\fw-mchf.bin  'fwv-2.9.48'
 Test-BinString .\rollback-nizar-gcc9\fw-mchf.bin  'fwt-Nov 24 2026 - 13:28:37'
 ```
 
-**Ожидаемые результаты (проверено на артефактах пакета B7):**
+**Ожидаемые результаты (проверено на артефактах пакета v1.0):**
 
 | Проверка | Ожидание |
 |---|---|
-| `default/fw-mchf.bin` содержит `fwv-2.9.48-n96kp3` | FOUND @ 301 504 (0x499C0) |
-| `default/fw-mchf.bin` содержит `fwt-Nov 28 2026 - 17:11:42` | FOUND @ 301 524 (0x499D4); эта же строка видна в System Info → `Build` как `Nov 28 2026 - 17:11:42` |
+| `default/fw-mchf.bin` содержит `fwv-v1.0-ub3eao` | FOUND @ 301 504 (0x499C0) |
+| `default/fw-mchf.bin` содержит `fwt-Nov 28 2026 - 18:28:58` | FOUND @ 301 524 (0x499D4); эта же строка видна в System Info → `Build` как `Nov 28 2026 - 18:28:58` |
 | `default/fw-mchf.bin` содержит `VSWR Protection` | FOUND @ 273 612 (0x42CCC) — пункт меню есть в прошивке |
 | `default/fw-mchf.bin` содержит `Tune Power Level` | FOUND @ 269 500 (0x41CBC) |
 | `default/fw-mchf.bin` содержит `FreeDV` / `codec2` | **ABSENT** — B7: FreeDV/Codec2 вырезаны из прошивки |
@@ -213,7 +214,7 @@ Test-BinString .\rollback-nizar-gcc9\fw-mchf.bin  'fwt-Nov 24 2026 - 13:28:37'
 5.0.4, его бюджет в JSON не входит):
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+cd "E:\harnet\sdr 11\UB3EAO_RS918_N96K\release\v1.0"
 $b = Get-Content .\default\build-summary.json -Raw | ConvertFrom-Json
 "fw   flash {0}/{1}, free {2}" -f $b.firmware.flash_used, $b.firmware.flash_size, $b.firmware.flash_free
 "fw   bin_size {0}, text {1}, data {2}, bss {3}" -f $b.firmware.bin_size,$b.firmware.text,$b.firmware.data,$b.firmware.bss
@@ -247,13 +248,13 @@ $b=[System.IO.File]::ReadAllBytes('.\default\fw-mchf.dfu'); [System.Text.Encodin
 
 | ID | Шаг | Ожидание | Статус |
 |---|---|---|---|
-| ART-01 | Структура `release/bench-2026-11-27/` | `default/`, `bootloader/`, `rollback-nizar-gcc9/`, `README.md`, `SHA256SUMS.txt` на месте (`docs/`, `printable/` — если включены); нет `freedv/`, `full/`, `o3/` | must-pass |
+| ART-01 | Структура `release/v1.0/` | `default/`, `bootloader/`, `rollback-nizar-gcc9/`, `README.md`, `SHA256SUMS.txt` на месте (`docs/`, `printable/` — если включены); нет `freedv/`, `full/`, `o3/` | must-pass |
 | ART-02 | Размеры fw/dfu/bl/rollback | 312 128 / 312 437 / 31 620 / 317 644 Б | must-pass |
 | ART-03 | SHA-256 `default/fw-mchf.bin` | совпадает со строкой `SHA256SUMS.txt` | must-pass |
 | ART-04 | SHA-256 `bootloader/bl-mchf-5.0.4.bin` и `rollback-nizar-gcc9/fw-mchf.bin` | совпадают со строками `SHA256SUMS.txt` | must-pass |
 | ART-05 | Автосверка всех файлов по `SHA256SUMS.txt` (§1.2) | все строки `OK`, ни одного `FAIL` | must-pass |
-| ART-06 | Строка `fwv-2.9.48-n96kp3` в `default/fw-mchf.bin` | FOUND @ offset 301 504 | must-pass |
-| ART-07 | Строка `fwt-Nov 28 2026 - 17:11:42` в `default/fw-mchf.bin` | FOUND @ 301 524; == System Info → `Build` | must-pass |
+| ART-06 | Строка `fwv-v1.0-ub3eao` в `default/fw-mchf.bin` | FOUND @ offset 301 504 | must-pass |
+| ART-07 | Строка `fwt-Nov 28 2026 - 18:28:58` в `default/fw-mchf.bin` | FOUND @ 301 524; == System Info → `Build` | must-pass |
 | ART-08 | Строки `VSWR Protection` / `Tune Power Level` в `default/fw-mchf.bin` | FOUND @ 273 612 / 269 500 | must-pass |
 | ART-09 | `FreeDV` и `codec2` в `default/fw-mchf.bin` | **ABSENT** (B7: FreeDV удалён) | must-pass |
 | ART-10 | `Version: 5.0.4` в `bl-mchf-5.0.4.bin`; 4.1.2 отсутствует | FOUND @ 27 503 / ABSENT | must-pass |
@@ -385,7 +386,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 **Ошибки:** при сбое на экране `Error Code N` + текст (`Error Code 1` — USB problem, `2` — `fw-mchf.bin` not found, `5` — проблема чтения файла, `6/7` — flash program/erase, `8` — write protected; `command.c:57-68`), красный LED мигает сериями. Действия: выключить питание, проверить FAT32/имя файла/размер и SHA, повторить. Расшифровка LED-кодов и восстановление — [docs/BOOTLOADER.md](BOOTLOADER.md).
 
-**Признак успеха:** после перезагрузки System Info → `Firmware = 2.9.48-n96kp3`, `Build = Nov 28 2026 - 17:11:42` (для default-бина пакета B7; если прошита своя пересборка — записать фактическую строку и отметить отклонение), `Bootloader = 5.0.4`.
+**Признак успеха:** после перезагрузки System Info → `Firmware = v1.0-ub3eao`, `Build = Nov 28 2026 - 18:28:58` (для default-бина пакета v1.0; если прошита своя пересборка — записать фактическую строку и отметить отклонение), `Bootloader = 5.0.4`.
 
 > **Согласованность документации.** docs/BUILD.md §5.1 и §0.3 согласованы с кодом и этим протоколом: загрузчик — USB-хост и читает накопитель, вставленный в трансивер (исправлено в `44b142bc`). Если на вашем экземпляре RS918 нет USB-host разъёма и способ A невозможен — используйте способ B (DFU, §3.3) и зафиксируйте это в отчёте.
 
@@ -425,13 +426,13 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 | ID | Шаг | Ожидание | Статус |
 |---|---|---|---|
-| FLASH-01 | Обновление прошивки способом A (§3.2) | `Finished.`, перезагрузка, Firmware `2.9.48-n96kp3`, Build `Nov 28 2026 - 17:11:42` | must-pass |
+| FLASH-01 | Обновление прошивки способом A (§3.2) | `Finished.`, перезагрузка, Firmware `v1.0-ub3eao`, Build `Nov 28 2026 - 18:28:58` | must-pass |
 | FLASH-02 | `fw-mchf.old` на накопителе | файл есть, размер **983 040 Б**, сохранён как бэкап | must-pass |
 | FLASH-03 | Повторное обновление тем же файлом (идемпотентность) | успешно; версия та же | must-pass |
 | FLASH-04 | Режим «только дамп» (без `fw-mchf.bin`) | `Skipping firmware update.`, прошивка не изменилась | nice-to-have |
 | FLASH-05 | Прошивка способом B (DFU: `.hex`/`.dfu`, если применимо) | успешно, версия/сборка те же | nice-to-have |
-| ID-01 | System Info → `Firmware` | ровно `2.9.48-n96kp3` (`UHSDR_VERSION+4`; `ui_menu.c:719-731`) | must-pass |
-| ID-02 | System Info → `Build` | `Nov 28 2026 - 17:11:42` для default-бина B7 (если прошит свой пересбор — записать фактическую строку и отметить отклонение) | must-pass |
+| ID-01 | System Info → `Firmware` | ровно `v1.0-ub3eao` (`UHSDR_VERSION+4`; `ui_menu.c:719-731`) | must-pass |
+| ID-02 | System Info → `Build` | `Nov 28 2026 - 18:28:58` для default-бина B7 (если прошит свой пересбор — записать фактическую строку и отметить отклонение) | must-pass |
 | ID-03 | System Info → `Bootloader` | `5.0.4` (см. BOOT-02) | must-pass |
 | ID-04 | System Info → `RF Board` | `mcHF RF Board` | nice-to-have |
 | ID-05 | System Info → `Audio Codec Presence` | `Yes` | must-pass (базовое железо) |
@@ -926,7 +927,7 @@ b7-field-YYYYMMDD-<tester>/
 
 **10.3.1. Прошивка: default B7 → оригинальная прошивка Nizar GCC9 (если требуется).**
 
-Артефакт отката — `release/bench-2026-11-27/rollback-nizar-gcc9/`:
+Артефакт отката — `release/v1.0/rollback-nizar-gcc9/`:
 
 | Файл | Размер | Версия/сборка после прошивки |
 |---|---:|---|
@@ -935,21 +936,21 @@ b7-field-YYYYMMDD-<tester>/
 
 Порядок: сверить SHA-256 `rollback-nizar-gcc9/fw-mchf.bin` по `SHA256SUMS.txt` пакета (§1.2; побайтовые признаки — §1.3: `fwv-2.9.48`, `fwt-Nov 24 2026 - 13:28:37`) → скопировать файл в корень FAT32-накопителя под именем ровно `fw-mchf.bin` → прошить способом A (§3.2) или B (§3.3) → System Info: `Firmware = 2.9.48`, `Build = Nov 24 2026 - 13:28:37`, `Bootloader = 5.0.4` → быстрый smoke: RX, TX 0,5 Вт в эквивалент, VSWR-02 (50 Ом, отсутствие `SWR!`). Настройки EEPROM: раскладка B7 и исходной Nizar совместима (B7 слоты и значения `digital_modes_t` не менял), но после отката проверить калибровки/меню; при аномалиях — `Restore Config`/дефолты (§10.3.4).
 
-**10.3.2. Загрузчик: откат пакетом B7 не предусмотрен.**
+**10.3.2. Загрузчик: откат пакетом v1.0 не предусмотрен.**
 
-* В пакете B7 — только известный рабочий загрузчик **5.0.4 (31 620 Б)**; прежний 4.1.2 known-good (31 496 Б) в пакет **не входит**. Загрузчик 5.0.4 совместим с обеими прошивками (B7 default и rollback Nizar).
+* В пакете v1.0 — только известный рабочий загрузчик **5.0.4 (31 620 Б)**; прежний 4.1.2 known-good (31 496 Б) в пакет **не входит**. Загрузчик 5.0.4 совместим с обеими прошивками (v1.0 default и rollback Nizar).
 * Менять загрузчик только при подтверждённой проблеме и только DFU/SWD (§3.3), с предварительным полным дампом 1 МиБ (§2.4, вариант 2) и согласованием SHA-256/артефакта.
 * **Не включать полное стирание чипа** (full chip erase): будут стёрты секторы конфигурации 0x08008000..0x0800FFFF (если используются) и данные; при стирании чипа — заново `Restore Config`/дефолты.
 
 **10.3.3. «Кирпич»/не стартует.**
 
-1. ROM-DFU: BAND+ при включении (§3.3; **работает только при живом загрузчике** — иначе SWD/BOOT0, см. docs/BOOTLOADER.md §7.3) → прошить `default/fw-mchf.hex`/`default/fw-mchf.dfu` и/или `bootloader/bl-mchf-5.0.4.hex` из пакета B7.
+1. ROM-DFU: BAND+ при включении (§3.3; **работает только при живом загрузчике** — иначе SWD/BOOT0, см. docs/BOOTLOADER.md §7.3) → прошить `default/fw-mchf.hex`/`default/fw-mchf.dfu` и/или `bootloader/bl-mchf-5.0.4.hex` из пакета v1.0.
 2. Если DFU недоступен — метод P6-джампера/программатора (см. `mchf-eclipse/useful_manuals/bootloader_install.pdf`, upstream `bootloader_doc.md`); подробности — [docs/BOOTLOADER.md](BOOTLOADER.md).
 3. Не разбирать трансивер под напряжением; при сомнениях — остановиться и зафиксировать.
 
 **10.3.4. Сброс настроек к дефолтам** (если после отката/обновления настройки неадекватны): при включении удерживать **F1+F3+F5** → экран `ALL DEFAULTS` / `-> LOAD REQUEST <-`; подтвердить, удерживая **BAND+ и BAND−** (настройки сохранятся при выключении), либо **PWR** — обычный старт (`ui_driver.c:5476-5580`). После сброса — заново выставить: `VSWR Protection = 3`, калибровки КСВ (FWD/REV), PA bias/уровни, фильтры, `Select DigiMode` (RTTY/BPSK — обязательно, если EEPROM достался от opt-in FreeDV-сборки — история, см. §3.4); сверить с бэкапом значений (§2.2).
 
-**10.3.5. Возврат на default B7** после отката — тем же способом (A/B) из `default/fw-mchf.bin` пакета; проверить ID-01…ID-03 (Build `Nov 28 2026 - 17:11:42`) и повторить короткий smoke (RX-04/05, TX-01, VSWR-02, RX-15 — повторное сохранение/восстановление EEPROM).
+**10.3.5. Возврат на default B7** после отката — тем же способом (A/B) из `default/fw-mchf.bin` пакета; проверить ID-01…ID-03 (Build `Nov 28 2026 - 18:28:58`) и повторить короткий smoke (RX-04/05, TX-01, VSWR-02, RX-15 — повторное сохранение/восстановление EEPROM).
 
 ---
 
@@ -980,13 +981,13 @@ b7-field-YYYYMMDD-<tester>/
 
 ## Приложение B. Быстрая шпаргалка ожидаемых значений
 
-> Актуально для default-сборки пакета B7 `release/bench-2026-11-27/` (**GCC 9.3.1**, `main` `ce4ee17b`).
+> Актуально для default-сборки пакета v1.0 `release/v1.0/` (**GCC 9.3.1**, `main` `ce4ee17b`).
 > Исторические числа (B6 — GCC 9.3.1, v1.2 — GCC 15.2.1) не использовать; SHA — только из `SHA256SUMS.txt` пакета.
 
 | Параметр | Ожидание |
 |---|---|
-| Firmware (System Info) | `2.9.48-n96kp3` |
-| Build (System Info) | `Nov 28 2026 - 17:11:42` (своя пересборка — фактическая строка) |
+| Firmware (System Info) | `v1.0-ub3eao` |
+| Build (System Info) | `Nov 28 2026 - 18:28:58` (своя пересборка — фактическая строка) |
 | Bootloader (System Info) | `5.0.4` |
 | `default/fw-mchf.bin` | 312 128 Б; SHA — по `SHA256SUMS.txt` |
 | `default/fw-mchf.hex` / `.dfu` | 878 003 / 312 437 Б (DFU: DfuSe 1.1a, CRC32 OK) |
@@ -997,7 +998,7 @@ b7-field-YYYYMMDD-<tester>/
 | CCM fw | 63 464 / 65 536 (96,8 %), запас 2 072 |
 | Flash bl | 31 620 / 32 768 (96,5 %), запас 1 148 (GCC9 all-сборка 32 416 — в пакет не входит) |
 | Предупреждения | all-сборка 50 (baseline), firmware 46 |
-| Host-тесты | 1741 PASS / 0 failed / 3 known |
+| Host-тесты | 1743 PASS / 0 failed / 3 known |
 | FreeDV/Codec2 | **отсутствуют** (B7; строки в `.bin` — ABSENT) |
 | Панорама RX | 96 кГц (1x, 375 Гц/бин); 12 кГц (8x, 46,9 Гц/бин) |
 | Шаги перестройки | 1 Гц … 100 кГц, **1 МГц** (нормальный режим), **10 МГц** (transverter: `XVTR Offs/Mult`=1) |
@@ -1020,15 +1021,15 @@ b7-field-YYYYMMDD-<tester>/
 2. **Аппаратный watchdog не включён** (`hardware/uhsdr_board.c:398-399`, `stm32f4xx_hal_conf.h:69`): при зависании нет авто-перезагрузки; критерий — отсутствие зависаний.
 3. **Числовой dBm-индикатор выключен** принудительно (NIZZZ, `ui_configuration.c:189`); S-метр — в S-единицах.
 4. **Каналы памяти** в этом UI не реализованы (только per-band VFO/band memory); тест памяти каналов — NA/ограничение.
-5. **Загрузчик 5.0.4 на железе не испытывался** (собран/линкован): обновлять только при необходимости/DFU/SWD, с бэкапом; в пакете B7 — только known-good 5.0.4, артефакта 4.1.2 в пакете нет (§10.3.2).
+5. **Загрузчик 5.0.4 на железе не испытывался** (собран/линкован): обновлять только при необходимости/DFU/SWD, с бэкапом; в пакете v1.0 — только known-good 5.0.4, артефакта 4.1.2 в пакете нет (§10.3.2).
 6. **Остаточный риск F1**: ложные trip по КСВ на фронте TX/после Dynamic Tune не закрыты A1 — проверять VSWR-01 и фиксировать условия.
 7. **Периодические пробы в зоне гистерезиса** (A1 F6/R2): ~60 мс с bias ON примерно раз в ~0,5 с — штатно; следить за нагревом/ЭМС.
 8. **Пункт меню `PA Bias`** может кратко (≤1 измерения) вернуть bias при foldback (A1-R4) — драйв при этом минимальный, безопасно.
 9. **CAT FT-817**: SET-команды мощности в этой прошивке нет; внутрибэндовый `SET_FREQ` в TX может применяться (WSJT-X Fake It), смена бэнда/фильтра — нет (P0-5/P1-5). B7: невалидные BCD-кадры не применяются и не получают ACK; NOOP (0xFF) и команды без ответа **не получают** повторного ответа предыдущей команды; в DIG-IQ чтение/запись используют один и тот же знаковый offset (§7.1, CAT-11…CAT-13).
-10. **Согласованность docs**: README пакета B7 и docs/BUILD.md §5.1 соответствуют коду и протоколу (прошивка — USB-хост: флешка вставляется в трансивер, обновление — с удержанием BAND−); историческая правка `44b142bc` (§0.3).
-11. **Сборка не побайтово воспроизводима** (`fwt-…`); для артефакта пакета B7 Build фиксирован (`Nov 28 2026 - 17:11:42`), для своей пересборки — записать фактическую строку.
+10. **Согласованность docs**: README пакета v1.0 и docs/BUILD.md §5.1 соответствуют коду и протоколу (прошивка — USB-хост: флешка вставляется в трансивер, обновление — с удержанием BAND−); историческая правка `44b142bc` (§0.3).
+11. **Сборка не побайтово воспроизводима** (`fwt-…`); для артефакта пакета v1.0 Build фиксирован (`Nov 28 2026 - 18:28:58`), для своей пересборки — записать фактическую строку.
 12. **CCM заполнена на 96,8 %** (63 464/65 536) — не прошивать сборки с новыми CCM-буферами без пересчёта карты; использовать только проверенные артефакты.
-13. **B7: DSP-маска — субпатч** (upstream ec7311b5): гарантируется полный список NR/NOTCH/PEAK и присутствие `DSP OFF` (нулевая/битая маска ремонтируется); полный refactor `UiDriver_UpdateDSPmode` + `03e9fca3` — v1.3.
+13. **B7: DSP-маска — субпатч** (upstream ec7311b5): гарантируется полный список NR/NOTCH/PEAK и присутствие `DSP OFF` (нулевая/битая маска ремонтируется); полный refactor `UiDriver_UpdateDSPmode` + `03e9fca3` — v1.1.
 14. **B7: шаг 10 МГц** доступен только в transverter-режиме (`XVTR Offs/Mult`=1); в обычном режиме `STEP+` доходит до 1 МГц (upstream ea89ed28). Смена шага не должна влиять на частоту настройки.
 15. **B7: #1675** защита signature касается I2C-EEPROM (на RS-918 — 24xx1025); на плате без serial EEPROM (flash-конфиг) выгоды нет, но регрессий не вносит. После серии сохранений `EEPROM` обязан оставаться `[used]`.
 16. **B7: маркеры DIGI** (RTTY/BPSK) видны только в DIGI-режиме при включённых `Enable DigiModes`; при `Enable DigiModes` = OFF DIGI-режимы недоступны — это настройка, а не дефект.
@@ -1039,7 +1040,7 @@ b7-field-YYYYMMDD-<tester>/
 |---|---|
 | Версия/продукт | `mchf-eclipse/src/uhsdr_version.h:22-33`; `ui_menu.c:719-731` (Firmware), `686-718` (Bootloader) |
 | Загрузчик: экраны, файлы, DFU | `src/bootloader/bootloader_main.c:43-108, 137-212, 295-367`; `command.h:51-57`; `command.c:177-266`; `flash_if.h:46,58`; `useful_manuals/bootloader_doc.md` |
-| Прошивка/бюджет | `release/bench-2026-11-27/default/build-summary.json`, `SHA256SUMS.txt`, `README.md`; `docs/BUILD.md` §3 |
+| Прошивка/бюджет | `release/v1.0/default/build-summary.json`, `SHA256SUMS.txt`, `README.md`; `docs/BUILD.md` §3 |
 | `.dfu`/hex2dfu | `mchf-eclipse/support/hex2dfu/hex2dfu.py` (Python3), `tools/build.py` (генерация `.dfu`); `_audit/dev/b7-tooling-hex2dfu.md` |
 | VSWR-защита | `drivers/ui/radio_management.c:76-85, 1841-2036, 2043-2128`; `radio_management.h:210-218, 251-253`; `ui_driver.c:7742-7761, 4828-4866`; `ui_menu_structure.c:123`; `ui_menu.c:2625-2639`; `ui_configuration.c:359` |
 | VSWR: A1 | `radio_management.c:1316-1330, 1978-1980, 2029-2035`; `_audit/dev/pa-vswr.md`, `_audit/dev/p-verify3.md` |
@@ -1060,4 +1061,4 @@ b7-field-YYYYMMDD-<tester>/
 
 ---
 
-*Документ обновлён в рамках этапа B7.5 (B7: `ce4ee17b`, B7.1/B7.2 `dc0f351e`); артефакты и код не изменялись. Названия меню/экранов и числовые ожидания сверены по `mchf-eclipse/` (HEAD `ce4ee17b`) и по пакету `release/bench-2026-11-27/` (default, GCC 9.3.1). Номера строк кода — ориентир (B7-участки проверены по HEAD; на старых участках возможен сдвиг после удаления FreeDV).*
+*Документ обновлён в рамках этапа B7.5 (B7: `ce4ee17b`, B7.1/B7.2 `dc0f351e`); артефакты и код не изменялись. Названия меню/экранов и числовые ожидания сверены по `mchf-eclipse/` (HEAD `ce4ee17b`) и по пакету `release/v1.0/` (default, GCC 9.3.1). Номера строк кода — ориентир (B7-участки проверены по HEAD; на старых участках возможен сдвиг после удаления FreeDV).*

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""verify_artifacts.py - CI gate for the RS918 N96K-Pro firmware artifacts.
+"""verify_artifacts.py - CI gate for the UB3EAO RS918 N96K firmware artifacts.
 
 Reads <build-dir>/build-summary.json written by tools/build.py, checks the
 firmware/bootloader against the flash/RAM/CCM budgets and writes SHA256SUMS.txt.

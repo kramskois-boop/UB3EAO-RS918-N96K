@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # =============================================================================
-# RS918 N96K-Pro - reproducible firmware build image  (N96K P2-2, audit §9.3)
+# UB3EAO RS918 N96K - reproducible firmware build image  (N96K P2-2, audit §9.3)
 #
 # Builds fw-mchf (firmware) + bl-mchf (bootloader) from the sources in this
 # repository with a *pinned* ARM toolchain, verifies the artifacts and runs the

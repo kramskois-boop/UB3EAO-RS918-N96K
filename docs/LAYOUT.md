@@ -1,11 +1,12 @@
 # Структура проекта: состояние и план
 
-**Дата:** 2026-11-28, HEAD `a6f1ed19`. Источник: `_audit/dev/structure-review.md`.
+**Дата:** 2026-11-28, релиз **v1.0** (код `ce4ee17b`, annotated-тег `v1.0`).
+Источник: `_audit/dev/structure-review.md`.
 
-## 1. Текущая структура (после B7)
+## 1. Текущая структура (после B7, релиз v1.0)
 
 ```
-RS918_Nizar96K_Pro/
+UB3EAO_RS918_N96K/
   .github/          CI (build.yml), ISSUE_TEMPLATE.md (перенесён)
   docker/           verify_artifacts.py; Dockerfile — в корне (P2: перенести сюда)
   docs/             15 продуктовых .md (flat); generated/ игнорируется
@@ -13,7 +14,7 @@ RS918_Nizar96K_Pro/
                     useful_manuals/ (upstream PDF 12 МБ), support/ (hex2dfu, Eclipse, меню)
   tests/            host-тесты, golden EEPROM, build_config_known_breakage.txt
   tools/            build.py, release.py, check_*
-  release/          ignored, стендовый пакет (не в git)
+  release/          ignored, релизный пакет v1.0 (не в git)
   README.md, PLAN-DEV.md, CONTRIBUTING.md, LICENCE.md, .gitignore, .gitattributes
 ```
 
@@ -38,7 +39,7 @@ Eclipse/upstream-диффы); `basesw` vendor F4 обязателен, F7/H7 (57
 |---|---|---|
 | 1 | `Dockerfile` → `docker/Dockerfile` + обновить 22 ссылки в 10 файлах/CI | S/M |
 | 2 | `settings.xml` → `mchf-eclipse/support/eclipse/` + ссылка в README | S |
-| 3 | `docs/release-notes/` для v1.3 | S |
+| 3 | `docs/release-notes/` для v1.1 | S |
 | 4 | README: единая секция ограничений F7/H7 (исправлено частично) | S |
 | 5 | `build-*/` в докerignore/CI кэше; канонический `build/` | S |
 | 6 | удаление/архивация `useful_manuals/oldguides` (3,76 МБ), `support/python`, `support/ui-0405*` (0 ссылок) | S |
@@ -55,4 +56,5 @@ Eclipse/upstream-диффы); `basesw` vendor F4 обязателен, F7/H7 (57
 
 - Только `main`; удалённые ветки не восстанавливать; remote только `main`;
 - Крупные артефакты (`release/`, `build/`) — ignored;
-- Теги v1.0–v1.2 — исторические (сборки GCC15 невалидны); v1.3 — после стенда.
+- Тег **v1.0** — новый annotated (UB3EAO, 2026-11-28); прежние GCC15-теги v1.0–v1.2 удалены;
+  следующий тег — v1.1 после стенда B8.
