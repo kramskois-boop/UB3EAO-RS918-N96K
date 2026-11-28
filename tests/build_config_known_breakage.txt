@@ -1,0 +1,59 @@
+# tests/build_config_known_breakage.txt
+#
+# Known-broken *disabled* build options for tools/check_build_config.py.
+#
+# The gate scans mchf-eclipse/hardware/uhsdr_board.h and
+# mchf-eclipse/hardware/uhsdr_board_config.h for commented-out boolean switches
+# ('//#define NAME'), recompiles every translation unit that can see the name
+# with '-fsyntax-only -DNAME' and compares the failing (option, source) pairs
+# with this file:
+#   * a failure that is not listed here  -> FAIL (new bitrot);
+#   * a listed pair that now compiles    -> FAIL (stale entry, update this file).
+#
+# Format: one 'OPTION  repo/relative/source.c' pair per line (two spaces as
+# separator, '#' starts a comment).  A missing or empty file means "no known
+# breakage".  Regenerate the list by running the gate: it prints the exact
+# lines to add for new failures and the stale lines to remove.
+#
+# Baseline: RS918 N96K-Pro (UHSDR 2.9.48 base + Nizar 96k Rx / 12k Tx),
+# GCC 9.3.1 build, build-b7.  All entries below are pre-existing breakage of
+# code that has been switched off on purpose - it is not built by default and
+# it is not going to be fixed as part of the gate.  Fixing one of these options
+# means deleting its lines here in the same change.
+
+# ---------------------------------------------------------------------------
+# OBSOLETE_NR - the old (pre-2018) LMS noise reduction; replaced by
+# USE_ALTERNATE_NR.  The implementation was removed from the tree, but
+# ui_configuration.c:134-139 still lists EEPROM config entries under
+# '#ifdef OBSOLETE_NR' using the removed DSP_NR_BUFLEN_* /
+# DSP_NR_FFT_NUMTAPS_* macros, so uncommenting the switch cannot compile.
+# Deprecated option: keep disabled.
+# ---------------------------------------------------------------------------
+OBSOLETE_NR  mchf-eclipse/drivers/ui/ui_configuration.c
+
+# ---------------------------------------------------------------------------
+# USE_CONVOLUTION - experimental DD4WH partitioned-convolution audio filter
+# (2018).  Disabled and never completed: audio_driver.h:43 already uses
+# SAMPLE_BUFFER_SIZE, which is only defined by audio_convolution.h, while
+# audio_driver.h:23 keeps '//#include "audio_convolution.h"' commented out;
+# audio_convolution.c additionally uses the obsolete NR_Buffer type removed
+# together with the old NR.  Every unit that includes audio_driver.h fails.
+# Known broken code inherited from the 2.9.48/Nizar baseline - keep disabled
+# until the convolution filter is ported and tested.
+# ---------------------------------------------------------------------------
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/audio_convolution.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/audio_driver.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/audio_filter.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/audio_management.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/codec/codec.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/codec/uhsdr_hw_i2s.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/cw/cw_decoder.c
+USE_CONVOLUTION  mchf-eclipse/drivers/audio/rtty.c
+USE_CONVOLUTION  mchf-eclipse/drivers/cat/cat_driver.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/lcd/ui_spectrum.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/menu/ui_menu.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/radio_management.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/ui_configuration.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/ui_driver.c
+USE_CONVOLUTION  mchf-eclipse/drivers/ui/ui_vkeybrd.c
+USE_CONVOLUTION  mchf-eclipse/src/uhsdr_main.c

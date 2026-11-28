@@ -4,9 +4,11 @@
 #   host-tests    - tests/run_all.py: DSP table / version / EEPROM invariants,
 #                   no toolchain and no third-party Python packages required;
 #   docker-build  - reproducible firmware build with the pinned xPack GCC
-#                   15.2.1-1.1 toolchain, artifact budget verification, a
+#                   9.3.1-1.3 toolchain, artifact budget verification, a
 #                   compiler-warning gate against tests/warnings-baseline.txt,
-#                   and the same host tests re-run inside the image;
+#                   a build-config gate for the disabled #define options
+#                   (tools/check_build_config.py), and the same host tests
+#                   re-run inside the image;
 #   release       - tag v* only: packs the docker-build artifacts with
 #                   tools/release.py, verifies SHA256SUMS.txt and publishes
 #                   the GitHub Release.
@@ -102,8 +104,28 @@ jobs:
                    SHA256SUMS.txt; do
             docker cp "n96k-artifacts:/src/build/$f" "artifacts/$f"
           done
+          # the build-config gate below uses the .d dependency files (about
+          # 3 MB) to compile only the units that really see a disabled option;
+          # copy the object directory but keep only the dependency files
+          docker cp "n96k-artifacts:/src/build/obj" "artifacts/obj"
           docker rm n96k-artifacts
+          find artifacts/obj -type f -name '*.o' -delete
           ls -l artifacts
+
+      # B7: build-config gate for the disabled build options.  The switches
+      # commented out in mchf-eclipse/hardware/uhsdr_board.h and
+      # uhsdr_board_config.h are compiled with '-fsyntax-only -D<OPTION>' using
+      # the extracted compile database, and the failing units are compared with
+      # tests/build_config_known_breakage.txt (a new failure or a stale entry
+      # fails the job).  It runs inside the build image because that is where
+      # the pinned GCC 9.3.1 toolchain lives; the checkout is mounted at /src,
+      # the same path recorded in artifacts/compile_commands.json.
+      - name: Check disabled build options (build-config gate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "${PWD}:/src" -w /src rs918-n96k-build:ci \
+            python3 tools/check_build_config.py artifacts
 
       # B5: the build log is compared with tests/warnings-baseline.txt - a new
       # compiler/linker warning (or more occurrences of a known one) fails the
