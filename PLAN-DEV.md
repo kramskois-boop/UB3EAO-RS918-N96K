@@ -83,4 +83,6 @@
 - [docs/PATCHES.md](docs/PATCHES.md) — каталог патчей;
 - [_audit/dev/gap-upstream-safe.md](../_audit/dev/gap-upstream-safe.md), [gap-fork-custom.md](../_audit/dev/gap-fork-custom.md) — обоснование B7;
 - [docs/BUILD.md](docs/BUILD.md), [docs/CI.md](docs/CI.md), [docs/CHECKLIST.md](docs/CHECKLIST.md);
+- [docs/PERFORMANCE.md](docs/PERFORMANCE.md) — разбивка работ по быстродействию (P0–P4, топ-5 low-risk);
+- [docs/LAYOUT.md](docs/LAYOUT.md) — структура проекта, P2-улучшения, что не трогать;
 

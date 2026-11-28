@@ -1,8 +1,10 @@
 # N96K P1-1: docs/ is handwritten product documentation - version it;
 # ignore only generated documentation output (audit U7 follow-up)
 docs/generated/
-mchf-eclipse/.settings/org.eclipse.cdt.managedbuilder.core.prefs
+mchf-eclipse/.settings/
+.settings/
 .metadata
+*.dfu
 *.rar
 *.zip
 *.7z
