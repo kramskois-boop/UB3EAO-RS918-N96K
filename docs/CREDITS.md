@@ -18,9 +18,14 @@ RS918 N96K-Pro — производная работа на базе свобо�
 |---|---|
 | CMSIS Core V4.30 / CMSIS-DSP V1.4.5b (доработанные функции `*_Nizar` — копии) | Arm Limited; CMSIS — Apache-2.0/BSD-3-Clause (как в upstream) |
 | STM32F4 HAL 1.6.0 / USB Device Library 2.4.2 / USB Host Library 3.2.2 | STMicroelectronics (условия — в заголовках файлов, как в upstream) |
-| FreeDV / Codec2 rev 4121, FreeDV API v12 (из UHSDR 2.12.2, `b606547f`) | авторы FreeDV/Codec2 и контрибьюторы UHSDR |
+| hex2dfu (Python 3) / intelhex 1.5 | Thomas Kindler (hex2dfu, GPLv3), Alexander Belchenko (intelhex, BSD-подобная; условия — в заголовках файлов) |
 | FatFs R0.11 | ChaN (условия — в `ff.h`) |
 | Остальные библиотеки и таблицы | согласно заголовкам файлов в исходном дереве |
+
+**История (удалено в B7):** FreeDV / Codec2 (Codec2 rev 4121, FreeDV API v12; из UHSDR 2.12.2,
+`b606547f`) входил в opt-in сборку v1.2/B4; в B7 вендор `drivers/freedv`, интеграция, UI и опции
+сборки удалены из продукта. Кредиты авторам FreeDV/Codec2 и контрибьюторам UHSDR сохраняются за
+прошлыми версиями; актуальная прошивка FreeDV не содержит.
 
 Лицензии сторонних компонентов сохраняются в соответствующих файлах исходного дерева; этот
 продукт их не меняет. Точные версии, зафиксированные деревья (SHA-1) и политика обновления —

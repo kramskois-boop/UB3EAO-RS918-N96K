@@ -1,21 +1,24 @@
-# Протокол приёмочных испытаний на столе — RS918 N96K-Pro v1.2
+# Протокол приёмочных испытаний на столе — RS918 N96K-Pro (пакет B7, GCC 9.3.1)
 
 **Продукт:** RS918 N96K-Pro — форк UHSDR 2.9.48 (Nizar 3V8MN) для mcHF/RS-918, STM32F407.
 **Версия:** `2.9.48-n96kp3` (`fwv-2.9.48-n96kp3`), загрузчик **5.0.4**.
-**Релиз:** git-тег `v1.2` (annotated `4ca85bba` → commit `dc204cc1`); артефакты — `release/v1.2/` (собраны из коммита `619e9187`; после сборки — только docs-коммиты B2).
-**Назначение:** проверить «что получилось» на реальном железе после прошивки собранного v1.2: идентификацию, RX/TX, защиту по КСВ (главный блок этапа A), CAT/USB-аудио, устойчивость; собрать доказательства и, при необходимости, выполнить откат.
-**Статус документа:** рабочий протокол этапа B2. Все названия меню, экранов, значения и адреса ниже сверены по коду `mchf-eclipse/` и по артефактам `release/v1.2/`; ничего в коде не менялось.
-**Связанные документы:** [docs/SAFETY.md](SAFETY.md) (обязательна к прочтению до передачи), [docs/BUILD.md](BUILD.md) (сборка/артефакты/прошивка), [docs/PATCHES.md](PATCHES.md) (каталог патчей P0/P1/P2/A1/A2), [docs/VSWR.md](VSWR.md) (подробно о защите по КСВ, калибровка, матрица сценариев), [docs/BOOTLOADER.md](BOOTLOADER.md) (подробно о загрузчике 5.0.4, DFU, ошибках), [docs/RELEASE.md](RELEASE.md) (процесс релиза/упаковка), `release/v1.2/RELEASE-NOTES.md`.
-**Внешние отчёты этапа A:** `_audit/dev/pa-vswr.md` (A1), `_audit/dev/pa-nrfreedv.md` (A2), `_audit/dev/p-verify3.md` (независимая проверка).
+**Сборка:** стендовый пакет B7 — `release/bench-2026-11-27/`: **GCC 9.3.1**, только `default/`; собран из `main` HEAD `ce4ee17b` (+ docs B7.5). Default fw **312 128 Б**, Build **`Nov 28 2026 - 17:11:42`**; rollback — оригинальная прошивка Nizar GCC9 **317 644 Б** (`Nov 24 2026 - 13:28:37`); загрузчик — known-good 5.0.4 **31 620 Б**; в пакете есть `.dfu` (DfuSe 1.1a), `README.md`, `SHA256SUMS.txt`.
+**Назначение:** проверить «что получилось» на реальном железе после прошивки пакета B7 (default, GCC 9.3.1): идентификацию, RX/TX, защиту по КСВ (главный блок этапа A), CAT/USB-аудио, B7-регрессии (EEPROM #1675, CAT, шаги 1/10 МГц, маркеры спектра, DSP-маска), устойчивость; собрать доказательства и, при необходимости, выполнить откат.
+**Статус документа:** рабочий протокол стенда B8 (B7-пакет). Названия меню/экранов, числовые ожидания и параметры сборки сверены по коду `mchf-eclipse/` (HEAD `ce4ee17b`) и по артефактам `release/bench-2026-11-27/`; ничего в коде не менялось. Ссылки на строки кода — ориентир: для B7-изменений проверены по HEAD, на старых участках номера могли сдвинуться при удалении FreeDV — истина в коде.
+**Связанные документы:** [docs/SAFETY.md](SAFETY.md) (обязательна к прочтению до передачи), [docs/BUILD.md](BUILD.md) (сборка/артефакты/прошивка), [docs/PATCHES.md](PATCHES.md) (каталог патчей и их статусов), [docs/VSWR.md](VSWR.md) (подробно о защите по КСВ, калибровка, матрица сценариев), [docs/BOOTLOADER.md](BOOTLOADER.md) (подробно о загрузчике 5.0.4, DFU, ошибках), [docs/RELEASE.md](RELEASE.md) (процесс релиза/упаковка), [docs/CHECKLIST.md](CHECKLIST.md) (полевой чек-лист B8), `README.md` пакета `release/bench-2026-11-27/`.
+**Внешние отчёты:** `_audit/dev/pa-vswr.md` (A1), `_audit/dev/p-verify3.md` (независимая проверка); B7 — `_audit/dev/gap-upstream-safe.md` (безопасные бэкпорты 2.12.2), `_audit/dev/b7-tooling-hex2dfu.md` (генерация `.dfu`), `_audit/dev/b7-freedv-removal.md` (**история:** удаление FreeDV в B7).
 
-> ⚠️ **Обновление GCC 9.3.1 (2026-11-27).** Этот протокол написан для v1.2, собранной
-> GCC 15.2.1; такие прошивки на железе **не загружаются** (splash → кратковременно UI →
-> зависание, оба LED). Актуальный пакет — `release/bench-2026-11-27` (**GCC 9.3.1**, main
-> `34d28730`): default fw **312 216 Б**, Build `Nov 27 2026 - 14:55:12`, загрузчик в пакете —
-> known-good 5.0.4 **31 620 Б**; FreeDV 555 608, full 561 720, O3 412 536 Б; 50 предупреждений
-> (all; fw 46). **Все размеры/SHA/Build в §1 и приложении B относятся к v1.2/GCC15 и невалидны** —
-> сверяйтесь с SHA256SUMS.txt и README пакета GCC9; процедуры RX/TX/VSWR/CAT/USB ниже не изменились.
-> Приёмка GCC9 — в docs/CHECKLIST.md (Build `14:55:12` + интерфейс не зависает).
+> ⚠️ **Только GCC 9.3.1, только default-сборка (B7).** Сборки GCC 15.2.1 (v1.0–v1.2, прежние
+> пакеты) на железе **не загружаются**: splash → кратковременно UI → зависание (оба LED).
+> Стендовый пакет B7 — `release/bench-2026-11-27/` (**GCC 9.3.1**, main `ce4ee17b`): default fw
+> **312 128 Б**, Build `Nov 28 2026 - 17:11:42`, known-good загрузчик 5.0.4 **31 620 Б**;
+> rollback — оригинальная прошивка Nizar GCC9 **317 644 Б** (`Nov 24 2026 - 13:28:37`).
+> Сборок FreeDV/full/O3 в пакете **нет** (FreeDV удалён в B7; опций `--freedv`/`--full` больше нет —
+> `build.py` отвергает их с exit 2). Предупреждения: all-сборка 50 (baseline), firmware 46;
+> host-тесты 1741 PASS / 0 failed / 3 known. **Размеры/SHA/Build — только из `SHA256SUMS.txt`
+> и README пакета**; процедуры RX/TX/VSWR/CAT/USB ниже не изменились, добавлены B7-проверки
+> (§4.2, §4.3, §4.8, §4.10, §7.1). Приёмка — в docs/CHECKLIST.md (Build `17:11:42` + интерфейс
+> не зависает).
 
 > **Стенд без антенны.** Все передачи — только в эквивалент 50 Ом (или согласованный эквивалент с контролируемым КСВ). Передача в антенну/эфир — только при наличии лицензии, вне задач этого протокола. При сомнениях — остановиться и записать наблюдение, а не «дожимать» тест.
 
@@ -48,14 +51,14 @@
 
 1. **§1 Артефакты** (за столом, без железа) → 2. **§2 Подготовка/бэкап** → 3. **§3 Прошивка и идентификация** → 4. **§4 RX** → 5. **§5 TX на 50 Ом, малые мощности** → 6. **§6 VSWR-защита** (только после успешного §5) → 7. **§7 CAT/USB-аудио** → 8. **§8 Регрессия/устойчивость** → 9. **§9 Приёмка** → 10. **§10 Доказательства/откат**.
 
-Ориентировочная длительность: 4–6 часов чистого времени (плюс паузы на охлаждение PA). Испытания VSWR выполнять **после** проверки TX на 50 Ом и калибровки индикации FWD/REV (или хотя бы контроля внешним КСВ-метром).
+Ориентировочная длительность: 4–6 часов чистого времени плюс 30–60 мин на B7-регрессии (§4.8, §4.10, §7.1), не считая пауз на охлаждение PA. Испытания VSWR выполнять **после** проверки TX на 50 Ом и калибровки индикации FWD/REV (или хотя бы контроля внешним КСВ-метром).
 
 ### 0.3. Источник истины и согласованность документации
 
-Приоритет: **код `mchf-eclipse/` → артефакты `release/v1.2/` → docs**. Ранее в `docs/BUILD.md` §5.1 и `release/v1.2/RELEASE-NOTES.md` были расхождения (ПК видит диск; «автообновление»), но они **исправлены коммитом `44b142bc`** — документы согласованы с кодом.
+Приоритет: **код `mchf-eclipse/` → артефакты `release/bench-2026-11-27/` (default/) → docs**. Исторические расхождения в `docs/BUILD.md` §5.1 и RELEASE-NOTES v1.2 (ПК видит диск; «автообновление») **исправлены коммитом `44b142bc`**; README текущего пакета и docs/BUILD.md согласованы с кодом.
 
 1. Загрузчик — **USB-хост**: он монтирует USB-накопитель, вставленный в трансивер (`bootloader_main.c:30-39` — «USB Host logical drive path», `f_mount` в `bootloader_main.c:144`, драйвер `usbh_diskio.c` в `f4-bootloader.mak`); `docs/BUILD.md` §5.1 описывает это так же.
-2. Обновление начинается только при удержании **BAND−** при включении; без неё загрузчик уходит в прошивку (`bootloader_main.c:339-359`). `release/v1.2/RELEASE-NOTES.md` это уже отражает (USB-хост, BAND−).
+2. Обновление начинается только при удержании **BAND−** при включении; без неё загрузчик уходит в прошивку (`bootloader_main.c:339-359`). README пакета `release/bench-2026-11-27/` это отражает (USB-хост, BAND−).
 
 ### 0.4. Безопасность (обязательный минимум)
 
@@ -69,7 +72,7 @@
 
 ### 0.5. Что этим протоколом НЕ проверяется
 
-* FreeDV в default-сборке **выключен** (`IS_SMALL_BUILD`, `USE_FREEDV` не определён; в прошивке нет FreeDV-функций — это не дефект, см. `docs/PATCHES.md` P2-2/A2); opt-in сборка `--freedv` (B4) проверяется отдельным стендом по docs/FREEDV.md и в приёмку v1.2 не входит.
+* FreeDV/Codec2 **удалён из продукта в B7** (`ce4ee17b`, история): сборок `--freedv`/`--full` и define `N96K_FREEDV`/`N96K_FULL_BUILD`/`FDV_ARM_MATH` больше нет, в прошивке отсутствуют FreeDV-функции и маркеры 875/2125 Гц — это **не дефект**, а целевое состояние B7; не проверять. Историческое замечание: EEPROM, сохранённый opt-in FreeDV-сборкой (v1.2/B4), читается иначе — см. §3.4.
 * Платформы OVI40/OVI40-H7 (продукт только F4/mcHF).
 * Точные метрологические параметры (чувствительность, IMD, подавление зеркала) — только качественная оценка «на слух»/по индикаторам; для лабораторных измерений нужен отдельный стенд.
 * Работа с реальной антенной, полевые условия, ЭМС с другими передатчиками.
@@ -82,74 +85,70 @@
 
 ### 1.1. Что какой файл значит
 
-Папка `release/v1.2/` (14 файлов: 13 перечислены в `SHA256SUMS.txt` + сам `SHA256SUMS.txt`) —
-**GCC 15.2.1, историческая и невалидная для железа** (см. предупреждение выше; для стенда —
-пакет `release/bench-2026-11-27` GCC 9.3.1):
+Стендовый пакет B7 — `release/bench-2026-11-27/` (**GCC 9.3.1**, только default; собран из `main`
+HEAD `ce4ee17b` + docs B7.5). Структура и назначение файлов:
 
 | Файл | Размер, Б | Назначение | Как использовать |
 |---|---:|---|---|
-| `fw-mchf.bin` | **321 392** | Прошивка v1.2 для обновления через загрузчик | Положить в **корень** FAT/FAT32-накопителя под именем ровно `fw-mchf.bin` (см. §3.2). Другим способом (DFU/SWD) — `.hex`/`.elf` |
-| `fw-mchf.hex` | 904 047 | Intel HEX прошивки, адрес встроен: **0x08010000** | STM32CubeProgrammer/ST-Link по SWD или DFU, если USB-накопитель недоступен |
-| `fw-mchf.elf` | 3 663 268 | Прошивка с отладочной информацией | Только GDB/ST-Link; для загрузчика не годится |
-| `fw-mchf.map` | 6 062 855 | Карта компоновки (секции, символы) | Проверка бюджета и символов (`IIR_2k8_LPF` и т.п.); не прошивается |
-| `bl-mchf-5.0.4.bin` | **31 620** | Загрузчик 5.0.4 | Только программатор/DFU по адресу **0x08000000**. **Никогда** не класть на USB-накопитель и не переименовывать в `fw-mchf.bin` |
-| `bl-mchf-5.0.4.hex` | 88 992 | Intel HEX загрузчика, база **0x08000000** | DFU/SWD |
-| `bl-mchf-5.0.4.elf` / `.map` | — | отладка/карта загрузчика | GDB/проверка |
-| `bl-mchf-4.1.2-known-good.bin` | **31 496** | Прежний загрузчик 4.1.2 для **отката** (тот же SHA-256, что `release/v1.0/bl-mchf.bin` — проверено) | Только DFU/SWD по 0x08000000 |
-| `build-summary.json` | 1 148 | Машинночитаемый бюджет сборки (flash/RAM/CCM) | Сверка §1.4 |
-| `warnings.log` | 13 154 | Предупреждения сборки (78 строк: fw 70 + bl 8) | Для справки; новых предупреждений этап A не добавил |
-| `compile_commands.json` | 3 403 476 | База компиляции (флаги/пути) | Для проверки флагов сборки |
-| `RELEASE-NOTES.md` | 3 698 | Краткие заметки релиза | Ознакомиться |
-| `SHA256SUMS.txt` | 1 091 | SHA-256 всех 13 файлов (hex в верхнем регистре, формат `HASH␠␠FILE`) | Сверка §1.2 |
+| `default/fw-mchf.bin` | **312 128** | Прошивка B7 (default) для обновления через загрузчик | Положить в **корень** FAT/FAT32-накопителя под именем ровно `fw-mchf.bin` (см. §3.2). Другим способом (DFU/SWD) — `.hex`/`.dfu` |
+| `default/fw-mchf.hex` | 878 003 | Intel HEX прошивки, адрес встроен: **0x08010000** | STM32CubeProgrammer/ST-Link по SWD или ROM-DFU с `.hex` |
+| `default/fw-mchf.dfu` | 312 437 | DfuSe-образ прошивки (генерируется `tools/build.py`, hex2dfu Python3; CRC32 проверен) | Альтернатива: ROM-DFU (BAND+) + STM32CubeProgrammer/DfuSe (§3.3) |
+| `default/build-summary.json` | 586 | Машинночитаемый бюджет сборки (flash/RAM/CCM) | Сверка §1.4 |
+| `default/warnings.log` | 7 965 | Предупреждения firmware-сборки: 46 строк (all-сборка — 50 = baseline) | Для справки; новых предупреждений B7 не добавил |
+| `bootloader/bl-mchf-5.0.4.bin` | **31 620** | Загрузчик 5.0.4 known-good | Только программатор/DFU по адресу **0x08000000**. **Никогда** не класть на USB-накопитель и не переименовывать в `fw-mchf.bin` |
+| `bootloader/bl-mchf-5.0.4.hex` | 88 992 | Intel HEX загрузчика, база **0x08000000** | DFU/SWD |
+| `rollback-nizar-gcc9/fw-mchf.bin` | **317 644** | Проверенный откат — оригинальная прошивка Nizar (GCC 9.3.1, `Nov 24 2026 - 13:28:37`) | Прошивать как обычный `fw-mchf.bin` способом A/B (см. §10.3.1) |
+| `README.md` | — | Состав пакета, правила прошивки, первые проверки B7 | Ознакомиться до прошивки |
+| `SHA256SUMS.txt` | — | SHA-256 всех файлов пакета (формат `HASH␠␠PATH`) | Сверка §1.2 |
+| `docs/`, `printable/` | — | Справочные копии документов и печатных форм B7 (если включены в пакет) | Только чтение; не прошиваются |
 
 > ⚠️ **Не переименовывать** `bl-mchf-5.0.4.bin` в `fw-mchf.bin` и не держать на накопителе посторонние `.bin`: загрузчик ищет ровно `fw-mchf.bin` и запишет его как прошивку. Запись 31-КиБ образа загрузчика в область прошивки (0x08010000) сделает устройство неработоспособным до восстановления через DFU.
 
+> В B7 **нет** сборок `freedv/`, `full/`, `o3/` — FreeDV удалён полностью (`ce4ee17b`), опций
+> `--freedv`/`--full` в `tools/build.py` больше нет (argparse отвергает их, exit 2). Если такие
+> каталоги встретились в папке пакета — это старый пакет B6, прошивать его нельзя.
+
 ### 1.2. Сверка размеров и SHA-256 (must-pass)
 
-**Размеры v1.2 (GCC 15.2.1 — невалидно):** `fw-mchf.bin` = 321 392; `bl-mchf-5.0.4.bin` = 31 620;
-`bl-mchf-4.1.2-known-good.bin` = 31 496. **Для пакета GCC 9.3.1:** default `fw-mchf.bin` =
-**312 216**; загрузчик — known-good 5.0.4 31 620 (GCC9 all-сборка 32 416, в пакет не входит);
-4.1.2 known-good для отката.
+**Размеры B7 (GCC 9.3.1):** `default/fw-mchf.bin` = **312 128**; `default/fw-mchf.hex` = 878 003;
+`default/fw-mchf.dfu` = 312 437; `bootloader/bl-mchf-5.0.4.bin` = **31 620**;
+`rollback-nizar-gcc9/fw-mchf.bin` = **317 644**. Исторические: v1.2 — fw 321 392 (GCC 15.2.1, **невалидна для железа**, Build `Nov 26 2026 - 23:58:46`); B6 — fw 312 216 (GCC 9.3.1, **устарела**, Build `Nov 27 2026 - 14:55:12`).
 
-**Ожидаемые SHA-256 (из `release/v1.2/SHA256SUMS.txt`, проверено на месте):**
-
-| Файл | SHA-256 |
-|---|---|
-| `fw-mchf.bin` | `FD5D49088F0CBADB82A14EE30857F6A82ED01865F50C0C572DAF5AD81FA0951A` |
-| `bl-mchf-5.0.4.bin` | `B1FE331C02CF7CF2B36B03E2E996D58F9619EA765980BA76DC28CCF40D3D9B9A` |
-| `bl-mchf-4.1.2-known-good.bin` | `933249535DD5CACB871708802C4D09549AB84E2D4DA7AE53A69BB6E2FF3B8CA1` |
-| `fw-mchf.elf` | `CE2E8D9C105611E06543805ED9AFDA49C0FD357C6419A6BDA6391EABDB5D4445` |
-| `build-summary.json` | `651D80C0373916C55EE03CC1E15F98D34A938652D075D8952AB294D593643B5C` |
+**SHA-256 — только из `SHA256SUMS.txt` пакета.** В протоколе хэши не дублируются: пакет может
+пересобираться, а строка `fwt-…` не воспроизводима побайтово. Источник истины — `SHA256SUMS.txt`
+и `README.md` пакета; формат `HASH␠␠FILE`, hex в верхнем регистре, пути — относительно корня пакета.
 
 **PowerShell — размеры и просмотр SHA из файла:**
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\v1.2"
-Get-ChildItem | Select-Object Name,Length | Format-Table -AutoSize
-(Get-Item .\fw-mchf.bin).Length                 # ожидается 321392
-(Get-Item .\bl-mchf-5.0.4.bin).Length           # ожидается 31620
-(Get-Item .\bl-mchf-4.1.2-known-good.bin).Length # ожидается 31496
+cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+Get-ChildItem -Recurse -File | Select-Object FullName,Length | Format-Table -AutoSize
+(Get-Item .\default\fw-mchf.bin).Length             # ожидается 312128
+(Get-Item .\default\fw-mchf.dfu).Length             # ожидается 312437
+(Get-Item .\bootloader\bl-mchf-5.0.4.bin).Length   # ожидается 31620
+(Get-Item .\rollback-nizar-gcc9\fw-mchf.bin).Length # ожидается 317644
 Get-Content .\SHA256SUMS.txt
 ```
 
-**PowerShell — хеш одного файла (сравнить с таблицей выше, регистр не важен):**
+**PowerShell — хеш одного файла (сравнить со строкой в `SHA256SUMS.txt`, регистр не важен):**
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath .\fw-mchf.bin).Hash
-(Get-FileHash -Algorithm SHA256 -LiteralPath .\bl-mchf-5.0.4.bin).Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath .\default\fw-mchf.bin).Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath .\bootloader\bl-mchf-5.0.4.bin).Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath .\rollback-nizar-gcc9\fw-mchf.bin).Hash
 ```
 
 **certutil (cmd/PowerShell):**
 
 ```cmd
-certutil -hashfile fw-mchf.bin SHA256
-certutil -hashfile bl-mchf-5.0.4.bin SHA256
+certutil -hashfile default\fw-mchf.bin SHA256
+certutil -hashfile bootloader\bl-mchf-5.0.4.bin SHA256
 ```
 
-**PowerShell — автоматическая сверка всех 13 файлов по `SHA256SUMS.txt` (рекомендуется):**
+**PowerShell — автоматическая сверка всех файлов по `SHA256SUMS.txt` (рекомендуется):**
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\v1.2"
+cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
 $dir = (Get-Location).Path
 Get-Content .\SHA256SUMS.txt | ForEach-Object {
   if ($_ -match '^([0-9A-Fa-f]{64})\s+(.+)$') {
@@ -159,105 +158,112 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
     "{0}  {1}" -f $(if ($act -eq $exp) { 'OK  ' } else { 'FAIL' }), $f
   }
 }
-# ожидается 13 строк OK
+# ожидается: все строки OK, ни одного FAIL
 ```
 
 **Linux/WSL/Git Bash:**
 
 ```bash
-cd "release/v1.2"   # из корня репозитория
+cd "release/bench-2026-11-27"   # из корня репозитория
 sha256sum -c SHA256SUMS.txt     # ожидается: все строки OK
 ```
 
 > На Windows без GNU-утилит `sha256sum` может отсутствовать — используйте PowerShell/certutil. Если в вашем окружении `sha256sum -c` не понимает hex в верхнем регистре, переведите файл в нижний регистр: `tr 'A-F' 'a-f' < SHA256SUMS.txt > sums.lower && sha256sum -c sums.lower`.
 
-### 1.3. Проверка версий внутри `.bin` (must-pass)
+### 1.3. Проверка версий и признаков сборки внутри `.bin` (must-pass)
 
 Строки версий в бинарниках проверяются **побайтово** (ASCII). `findstr` по бинарнику **не работает** (проверено: не находит), поэтому используйте PowerShell:
 
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\v1.2"
+cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
 function Test-BinString([string]$path,[string]$s) {
   $txt = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($path))
   $i = $txt.IndexOf($s)
   if ($i -lt 0) { "ABSENT : $s" }
   else { "FOUND  : '{0}' @ offset {1} (0x{1:X})" -f $s, $i }
 }
-Test-BinString .\fw-mchf.bin                'fwv-2.9.48-n96kp3'
-Test-BinString .\fw-mchf.bin                'VSWR Protection'
-Test-BinString .\fw-mchf.bin                'Tune Power Level'
-Test-BinString .\bl-mchf-5.0.4.bin          'Version: 5.0.4'
-Test-BinString .\bl-mchf-5.0.4.bin          'Version: 4.1.2'
-Test-BinString .\bl-mchf-4.1.2-known-good.bin 'Version: 4.1.2'
+Test-BinString .\default\fw-mchf.bin              'fwv-2.9.48-n96kp3'
+Test-BinString .\default\fw-mchf.bin              'fwt-Nov 28 2026 - 17:11:42'
+Test-BinString .\default\fw-mchf.bin              'VSWR Protection'
+Test-BinString .\default\fw-mchf.bin              'Tune Power Level'
+Test-BinString .\default\fw-mchf.bin              'FreeDV'
+Test-BinString .\default\fw-mchf.bin              'codec2'
+Test-BinString .\bootloader\bl-mchf-5.0.4.bin     'Version: 5.0.4'
+Test-BinString .\bootloader\bl-mchf-5.0.4.bin     'Version: 4.1.2'
+Test-BinString .\rollback-nizar-gcc9\fw-mchf.bin  'fwv-2.9.48'
+Test-BinString .\rollback-nizar-gcc9\fw-mchf.bin  'fwt-Nov 24 2026 - 13:28:37'
 ```
 
-**Ожидаемые результаты (проверено на этих артефактах):**
+**Ожидаемые результаты (проверено на артефактах пакета B7):**
 
 | Проверка | Ожидание |
 |---|---|
-| `fw-mchf.bin` содержит `fwv-2.9.48-n96kp3` | FOUND @ 307 388 (0x4B0BC) |
-| `fw-mchf.bin` содержит `VSWR Protection` | FOUND @ 312 304 (0x4C3F0) — пункт меню есть в прошивке |
-| `fw-mchf.bin` содержит `Tune Power Level` | FOUND @ 308 264 (0x4B428) |
-| `bl-mchf-5.0.4.bin` содержит `Version: 5.0.4` | FOUND @ 27 503 (0x6B6F); при этом `Version: 4.1.2` — ABSENT |
-| `bl-mchf-4.1.2-known-good.bin` содержит `Version: 4.1.2` | FOUND @ 27 379 (0x6AF3); `Version: 5.0.4` — ABSENT |
-| `fw-mchf.bin` содержит `fwt-` (дата/время сборки) | FOUND; для релизного бина ожидается `fwt-Nov 26 2026 - 23:58:46`; эта же строка видна в System Info → `Build` как `Nov 26 2026 - 23:58:46` |
+| `default/fw-mchf.bin` содержит `fwv-2.9.48-n96kp3` | FOUND @ 301 504 (0x499C0) |
+| `default/fw-mchf.bin` содержит `fwt-Nov 28 2026 - 17:11:42` | FOUND @ 301 524 (0x499D4); эта же строка видна в System Info → `Build` как `Nov 28 2026 - 17:11:42` |
+| `default/fw-mchf.bin` содержит `VSWR Protection` | FOUND @ 273 612 (0x42CCC) — пункт меню есть в прошивке |
+| `default/fw-mchf.bin` содержит `Tune Power Level` | FOUND @ 269 500 (0x41CBC) |
+| `default/fw-mchf.bin` содержит `FreeDV` / `codec2` | **ABSENT** — B7: FreeDV/Codec2 вырезаны из прошивки |
+| `bootloader/bl-mchf-5.0.4.bin` содержит `Version: 5.0.4` | FOUND @ 27 503 (0x6B6F); при этом `Version: 4.1.2` — ABSENT |
+| `rollback-nizar-gcc9/fw-mchf.bin` содержит `fwv-2.9.48` | FOUND @ 274 064 (0x42E90) |
+| `rollback-nizar-gcc9/fw-mchf.bin` содержит `fwt-Nov 24 2026 - 13:28:37` | FOUND @ 274 076 (0x42E9C) |
 
 ### 1.4. Бюджет flash/RAM/CCM из `build-summary.json` (must-pass)
 
+`default/build-summary.json` содержит только секцию `firmware` (загрузчик в пакете — known-good
+5.0.4, его бюджет в JSON не входит):
+
 ```powershell
-cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\v1.2"
-$b = Get-Content .\build-summary.json -Raw | ConvertFrom-Json
+cd "E:\harnet\sdr 11\RS918_Nizar96K_Pro\release\bench-2026-11-27"
+$b = Get-Content .\default\build-summary.json -Raw | ConvertFrom-Json
 "fw   flash {0}/{1}, free {2}" -f $b.firmware.flash_used, $b.firmware.flash_size, $b.firmware.flash_free
 "fw   bin_size {0}, text {1}, data {2}, bss {3}" -f $b.firmware.bin_size,$b.firmware.text,$b.firmware.data,$b.firmware.bss
 "fw   RAM {0}/{1}, CCM {2}/{3} (free {4})" -f $b.firmware.ram_used,$b.firmware.ram_size,$b.firmware.ccm_used,$b.firmware.ccm_size,($b.firmware.ccm_size-$b.firmware.ccm_used)
-"bl   flash {0}/{1}, free {2}, bin_size {3}" -f $b.bootloader.flash_used,$b.bootloader.flash_size,$b.bootloader.flash_free,$b.bootloader.bin_size
-"bl   RAM {0}/{1}, CCM {2}" -f $b.bootloader.ram_used,$b.bootloader.ram_size,$b.bootloader.ccm_used
 ```
 
-**Ожидаемые значения v1.2 (GCC 15.2.1 — исторические, невалидны):**
+**Ожидаемые значения B7 (GCC 9.3.1, default `-O2`):**
 
 | Параметр | Ожидание | Комментарий |
 |---|---:|---|
-| fw flash_used / flash_size | **321 392 / 983 040** (запас 661 648) | область прошивки 0x08010000..0x080FFFFF (960 КиБ) |
-| fw `bin_size` | 321 392 | должно совпадать с размером `fw-mchf.bin` |
-| fw RAM used / size | 42 616 / 131 072 (свободно 88 456) | |
-| fw CCM used / size | **63 476 / 65 536** (свободно 2 060) | 96,9 % — новые CCM-буферы не влезут |
-| fw text / data / bss | 319 540 / 1 852 / 40 760 | |
-| bl flash_used / flash_size | **31 620 / 32 768** (запас 1 148) | область загрузчика 0x08000000..0x08007FFF |
-| bl `bin_size` | 31 620 | совпадает с `bl-mchf-5.0.4.bin` |
-| bl CCM used | 0 | загрузчик CCM не использует |
-
-**Для пакета GCC 9.3.1 (default):** fw flash_used/bin_size 312 216 / 983 040 (запас 670 824),
-RAM 42 392 / 131 072 (свободно 88 680), CCM 63 476 / 65 536 (свободно 2 060), text/data/bss
-309 807 / 1 876 / 40 512; bl в пакете — known-good 5.0.4 31 620 / 32 768 (GCC9 all-сборка 32 416).
+| fw flash_used / flash_size | **312 128 / 983 040** (запас 670 912) | область прошивки 0x08010000..0x080FFFFF (960 КиБ), заполнение 31,7 % |
+| fw `bin_size` | 312 128 | должно совпадать с размером `default/fw-mchf.bin` |
+| fw RAM used / size | 42 344 / 131 072 (свободно 88 728) | |
+| fw CCM used / size | **63 464 / 65 536** (свободно 2 072) | 96,8 % — новые CCM-буферы не влезут |
+| fw text / data / bss | 310 252 / 1 876 / 40 464 | reference в `docker/verify_artifacts.py` — 312 128 Б (совпадает) |
+| bl flash (known-good артефакт) | **31 620 / 32 768** (запас 1 148) | область загрузчика 0x08000000..0x08007FFF; GCC9 all-сборка даёт 32 416 — в пакет **не входит** |
+| bl CCM | 0 | загрузчик CCM не использует |
 
 Дополнительно (nice-to-have): первые записи hex-файлов показывают адреса — прошивка начинается
 с 0x08010000 (`:020000040801F1` + данные `:10 0000 ...`), загрузчик — с 0x08000000
-(`:020000040800F2`):
+(`:020000040800F2`); `.dfu` — DfuSe-образ (заголовок `DfuSe`, одна цель, CRC32 проверен при
+генерации):
 
 ```powershell
-Get-Content .\fw-mchf.hex -TotalCount 2
-Get-Content .\bl-mchf-5.0.4.hex -TotalCount 1
+Get-Content .\default\fw-mchf.hex -TotalCount 2
+Get-Content .\bootloader\bl-mchf-5.0.4.hex -TotalCount 1
+$b=[System.IO.File]::ReadAllBytes('.\default\fw-mchf.dfu'); [System.Text.Encoding]::ASCII.GetString($b[0..4])  # DfuSe
 ```
 
 ### 1.5. Приёмка артефактов
 
 | ID | Шаг | Ожидание | Статус |
 |---|---|---|---|
-| ART-01 | `Get-ChildItem release/v1.2` | 14 файлов из §1.1 на месте | must-pass |
-| ART-02 | Размеры fw/bl/bl-known-good | 321 392 / 31 620 / 31 496 Б | must-pass |
-| ART-03 | SHA-256 `fw-mchf.bin` | `FD5D…951A` | must-pass |
-| ART-04 | SHA-256 `bl-mchf-5.0.4.bin` | `B1FE…9B9A` | must-pass |
-| ART-05 | Автосверка всех 13 файлов по `SHA256SUMS.txt` | все `OK` | must-pass |
-| ART-06 | Строка `fwv-2.9.48-n96kp3` в `fw-mchf.bin` | FOUND @ offset 307 388 | must-pass |
-| ART-07 | Строка `Version: 5.0.4` в `bl-mchf-5.0.4.bin`; 4.1.2 отсутствует | FOUND @ 27 503 / ABSENT | must-pass |
-| ART-08 | `build-summary.json`: flash/RAM/CCM | как в таблице §1.4 | must-pass |
-| ART-09 | `bin_size` в JSON = фактическим размерам `.bin` | совпадает | must-pass |
-| ART-10 | Base-адреса hex | fw 0x08010000, bl 0x08000000 | nice-to-have |
-| ART-11 | `SHA256SUMS.txt` покрывает все 13 файлов | 13 строк | nice-to-have |
-| ART-12 | Сохранить вывод проверок в папку испытаний | файл `ART_checks.txt` | must-pass (доказательство) |
-| ART-13 | **GCC9-пакет:** размеры и SHA из `SHA256SUMS.txt` пакета bench-2026-11-27 | default fw 312 216 Б; все файлы совпали | must-pass |
-| ART-14 | **GCC9-приёмка:** System Info Build и интерфейс | Build `Nov 27 2026 - 14:55:12`; UI не зависает (см. docs/CHECKLIST.md) | must-pass |
+| ART-01 | Структура `release/bench-2026-11-27/` | `default/`, `bootloader/`, `rollback-nizar-gcc9/`, `README.md`, `SHA256SUMS.txt` на месте (`docs/`, `printable/` — если включены); нет `freedv/`, `full/`, `o3/` | must-pass |
+| ART-02 | Размеры fw/dfu/bl/rollback | 312 128 / 312 437 / 31 620 / 317 644 Б | must-pass |
+| ART-03 | SHA-256 `default/fw-mchf.bin` | совпадает со строкой `SHA256SUMS.txt` | must-pass |
+| ART-04 | SHA-256 `bootloader/bl-mchf-5.0.4.bin` и `rollback-nizar-gcc9/fw-mchf.bin` | совпадают со строками `SHA256SUMS.txt` | must-pass |
+| ART-05 | Автосверка всех файлов по `SHA256SUMS.txt` (§1.2) | все строки `OK`, ни одного `FAIL` | must-pass |
+| ART-06 | Строка `fwv-2.9.48-n96kp3` в `default/fw-mchf.bin` | FOUND @ offset 301 504 | must-pass |
+| ART-07 | Строка `fwt-Nov 28 2026 - 17:11:42` в `default/fw-mchf.bin` | FOUND @ 301 524; == System Info → `Build` | must-pass |
+| ART-08 | Строки `VSWR Protection` / `Tune Power Level` в `default/fw-mchf.bin` | FOUND @ 273 612 / 269 500 | must-pass |
+| ART-09 | `FreeDV` и `codec2` в `default/fw-mchf.bin` | **ABSENT** (B7: FreeDV удалён) | must-pass |
+| ART-10 | `Version: 5.0.4` в `bl-mchf-5.0.4.bin`; 4.1.2 отсутствует | FOUND @ 27 503 / ABSENT | must-pass |
+| ART-11 | `fwv-2.9.48` и `fwt-Nov 24 2026 - 13:28:37` в rollback `.bin` | FOUND @ 274 064 / 274 076 | must-pass |
+| ART-12 | `build-summary.json`: flash/RAM/CCM | как в таблице §1.4 | must-pass |
+| ART-13 | `bin_size` в JSON = фактическому размеру `.bin` | совпадает | must-pass |
+| ART-14 | `default/fw-mchf.dfu` присутствует и не пуст | 312 437 Б; заголовок `DfuSe`; CRC32 при генерации — OK | must-pass |
+| ART-15 | Base-адреса hex | fw 0x08010000, bl 0x08000000 | nice-to-have |
+| ART-16 | Сохранить вывод проверок в папку испытаний | файл `ART_checks.txt` | must-pass (доказательство) |
+| ART-17 | `SHA256SUMS.txt` покрывает все файлы пакета | строки для `default/*.bin/.hex/.dfu`, `bootloader/*`, `rollback-*`, `build-summary.json`, `warnings.log` есть | nice-to-have |
 
 ---
 
@@ -287,7 +293,7 @@ Get-Content .\bl-mchf-5.0.4.hex -TotalCount 1
 1. **System Info текущей прошивки**: `Firmware`, `Build`, `Bootloader`, `RF Board`, `Audio Codec Presence`, `Touchscreen`, `Flash Size (kB)`, `CPU`, `EEPROM`. Путь: F1 (MENU) → группа **System Info** (верхний уровень меню) → пункты списка; выход — F1 (`EXIT`). Для пунктов с длинным значением — фото экрана.
 2. **Значения меню, которые будут меняться/важны** (записать в таблицу отчёта): уровень мощности (`Standard Menu`? — фактически индикатор PWR на главном экране), `Configuration Menu` → `VSWR Protection`, `Transmit Disable`, `TX on Out-Of-Band Freq.`; `PA Configuration` → `Tune Power Level`, `PA Bias`, `CW PA Bias`, band power adjust; `Display Menu` → `Spectrum Type`, `Spectrum Magnify`, `Smeter calibrate`; `RX Filter & Equaliz` — слоты фильтров; `Compressor & Inputs` → `TX Input Select`; `CW Mode Settings` — keyer mode/speed/sidetone; `System Info` — значения пунктов п.1 (записать фактические).
 3. **Бэкап прошивки** (см. §2.4) и, при возможности, полный дамп flash 1 МиБ.
-4. **Бэкап настроек**: `Standard Menu` → `Backup Config`/`Restore Config` доступны **только при конфиге в I2C-EEPROM** (`ts.configstore_in_use == CONFIGSTORE_IN_USE_I2C`, `ui_menu.c:2487-2538`). В этой сборке конфиг хранится в flash (`USE_CONFIGSTORAGE_FLASH`; `uhsdr_main.c:310`, `config_storage.c:184`), поэтому пункт показывает `n/a` — **Backup Config неприменим** (это норма, PREP-05 = NA). Настройки лежат в секторах эмуляции EEPROM **0x08008000..0x0800FFFF** — не стирайте их полным стиранием чипа (§10.3).
+4. **Бэкап настроек**: `Standard Menu` → `Backup Config`/`Restore Config` доступны **только при конфиге в I2C-EEPROM** (`ts.configstore_in_use == CONFIGSTORE_IN_USE_I2C`, `ui_menu.c:2487-2538`). На RS-918 установлена serial EEPROM 24xx1025 — ожидается её использование: `System Info` → `EEPROM` = тип + `[used]`, сохранение — `Saving settings to I2C EEPROM`; тогда Backup/Restore доступны, а B7-защита signature (#1675) важна для калибровок/меню/band memory. Если EEPROM не детектируется (`[not used]`) — конфиг хранится в flash-эмуляции (`USE_CONFIGSTORAGE_FLASH`; `Saving settings to Flash Memory`), пункт показывает `n/a` (PREP-05 = NA). Зафиксировать фактический путь. Секторы эмуляции EEPROM **0x08008000..0x0800FFFF** (если используются) не стирать полным стиранием чипа (§10.3).
 
 ### 2.3. Настройки, которые понадобятся в тестах (записать фактические значения)
 
@@ -296,10 +302,12 @@ Get-Content .\bl-mchf-5.0.4.hex -TotalCount 1
 | `Configuration Menu` | `VSWR Protection` (1=OFF, 2..10; default 3) | §6 |
 | `Configuration Menu` | `Transmit Disable` | §5 (проверка блокировки TX) |
 | `Configuration Menu` | `TX on Out-Of-Band Freq.` (default OFF) | §5 (запрет TX вне бэндов) |
+| `Configuration Menu` | `CAT-DIQ-FREQ-XLAT` (ON/OFF), `XVTR Offs/Mult` (0/1 — включает transverter-режим) | §7.1 (translate offset), §4.2 (шаг 10 МГц) |
 | `PA Configuration` | `Tune Power Level` (as TX PWR / 0.5W / 1W / 2W / 5W / FULL POWER) | §5.3 |
 | `PA Configuration` | `Pwr. Display mW` (FWD/REV в мВт) | калибровка/доказательства §6 |
 | `PA Configuration` | `Pwr. Det. Null`, `SWR/PWR Meter FWD/REV Swap`, `<band> Coupling Adj.` | чтобы внутренний КСВ-метр не врал |
 | `Display Menu` | `Spectrum Type` (DUAL/SCOPE/WFALL/OFF), `Spectrum Magnify` (1x/8x) | §4.1 |
+| `Standard Menu` | `Enable DigiModes`, `Select DigiMode` (RTTY/BPSK), `RX/TX Freq Xlate` (OFF/±6/±12 кГц) | §4.1 (маркеры CW/DIGI), §4.3 (NR после DIGI), §7.1 (CAT DIG-IQ) |
 | `RX Filter & Equaliz` | `SSB Filter 1..4`, `CW Filter 1..4`, `AM/SAM Filter 1..4` | §4.4 |
 | `Compressor & Inputs` | `TX Input Select` (MIC/L>L/L>R/DIG), `Enable TX Compressor -->` | §5.5 |
 | `CW Mode Settings` | `CW Keyer Mode` (IAM A/B, STR_K, ULTIM), `CW Keyer Speed`, `CW Sidetone Gain`, `CW Side/Offset Freq`, `CW Paddle Reverse` | §5.7 |
@@ -331,8 +339,8 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 ### 2.5. Подготовка USB-накопителя для обновления
 
 * Файловая система **FAT или FAT32**, один раздел, **не exFAT/NTFS** (требование загрузчика: FatFs).
-* Свободно ≥2 МБ (дамп `fw-mchf.old` ~960 КиБ + при необходимости файл прошивки 314 КиБ).
-* В **корне** — ровно `fw-mchf.bin` (321 392 Б; SHA из §1.2). Больше никаких `.bin` в корне.
+* Свободно ≥2 МБ (дамп `fw-mchf.old` ~960 КиБ + при необходимости файл прошивки ~305 КиБ).
+* В **корне** — ровно `fw-mchf.bin` (**312 128 Б**, default B7; SHA — по `SHA256SUMS.txt` пакета, §1.2). Больше никаких `.bin` в корне.
 * Отключить на ПК индексацию/автосинхронизацию съёмного диска, безопасно извлекать.
 
 ### 2.6. Приёмка подготовки
@@ -343,7 +351,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 | PREP-02 | System Info старой прошивки снят (фото/таблица) | Firmware/Build/Bootloader записаны | must-pass |
 | PREP-03 | Значения меню (§2.3) записаны | таблица заполнена | must-pass |
 | PREP-04 | Бэкап прошивки (`fw-mchf.old` 983 040 Б) снят и сохранён | файл + SHA-256 | must-pass |
-| PREP-05 | `Backup Config` | **NA**: в этой сборке конфиг в flash, пункт `n/a` (Backup/Restore — только для I2C-EEPROM); записать факт | NA |
+| PREP-05 | `Backup Config`/`Restore Config` | при I2C-EEPROM (`System Info` → `EEPROM` ... `[used]`) — доступны, сделать бэкап; при flash-конфиге (`[not used]`) — `n/a`; зафиксировать фактический путь | must-pass (I2C) / NA (flash) |
 | PREP-06 | USB-накопитель: FAT32, `fw-mchf.bin` в корне, SHA верный | проверено | must-pass |
 | PREP-07 | БП: 13,8 В ±0,3 В под нагрузкой; ограничение тока выставлено | измерено | must-pass |
 | PREP-08 | Эквивалент(ы) 50 Ом проверены омметром (50±2 Ом) | измерено | must-pass |
@@ -357,13 +365,13 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 | Способ | Что можно шить | Что нужно | Когда применять |
 |---|---|---|---|
 | **A. USB-накопитель через загрузчик** | Только прошивку (`fw-mchf.bin`) | USB-накопитель FAT/FAT32; **USB-host** разъём трансивера (на mcHF — «большой» USB-A; на конкретном RS918 проверяется по факту появления `USB Drive detected.`) | Основной штатный способ обновления прошивки |
-| **B. DFU (STM32 ROM bootloader)** | Прошивку (`fw-mchf.hex`), загрузчик (`bl-mchf-5.0.4.hex`/`.bin`) | USB-кабель к ПК, STM32CubeProgrammer/dfu-util; вход: **BAND+** при включении | Загрузчик (только так); прошивка — если способ A недоступен/не работает |
+| **B. DFU (STM32 ROM bootloader)** | Прошивку (`fw-mchf.hex` или `.dfu`), загрузчик (`bl-mchf-5.0.4.hex`/`.bin`) | USB-кабель к ПК, STM32CubeProgrammer/dfu-util; вход: **BAND+** при включении | Загрузчик (только так); прошивка — если способ A недоступен/не работает |
 
 Загрузчик **не обновляет сам себя** через USB-накопитель (в коде ищется ровно `fw-mchf.bin`: `command.h:51-56`). Загрузчик/BOOT-5.0.4 — только DFU/SWD.
 
 ### 3.2. Способ A: прошивка через USB-накопитель (по коду загрузчика)
 
-**Подготовка:** накопитель из §2.5 (FAT32, `fw-mchf.bin` 321 392 Б в корне, SHA из §1.2); трансивер выключен; антенна заменена эквивалентом 50 Ом; БП стабилен; питание не прерывать.
+**Подготовка:** накопитель из §2.5 (FAT32, `fw-mchf.bin` 312 128 Б в корне, SHA — по `SHA256SUMS.txt` пакета, §1.2); трансивер выключен; антенна заменена эквивалентом 50 Ом; БП стабилен; питание не прерывать.
 
 1. Вставить USB-накопитель в USB-разъём трансивера.
 2. Зажать **BAND−** и включить питание (PWR). После появления экрана загрузчика отпустить **кнопку PWR**, BAND− **держать**.
@@ -377,7 +385,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 **Ошибки:** при сбое на экране `Error Code N` + текст (`Error Code 1` — USB problem, `2` — `fw-mchf.bin` not found, `5` — проблема чтения файла, `6/7` — flash program/erase, `8` — write protected; `command.c:57-68`), красный LED мигает сериями. Действия: выключить питание, проверить FAT32/имя файла/размер и SHA, повторить. Расшифровка LED-кодов и восстановление — [docs/BOOTLOADER.md](BOOTLOADER.md).
 
-**Признак успеха:** после перезагрузки System Info → `Firmware = 2.9.48-n96kp3`, `Build = Nov 26 2026 - 23:58:46` (для релизного бина), `Bootloader = 5.0.4`.
+**Признак успеха:** после перезагрузки System Info → `Firmware = 2.9.48-n96kp3`, `Build = Nov 28 2026 - 17:11:42` (для default-бина пакета B7; если прошита своя пересборка — записать фактическую строку и отметить отклонение), `Bootloader = 5.0.4`.
 
 > **Согласованность документации.** docs/BUILD.md §5.1 и §0.3 согласованы с кодом и этим протоколом: загрузчик — USB-хост и читает накопитель, вставленный в трансивер (исправлено в `44b142bc`). Если на вашем экземпляре RS918 нет USB-host разъёма и способ A невозможен — используйте способ B (DFU, §3.3) и зафиксируйте это в отчёте.
 
@@ -387,7 +395,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 **На ПК** появится устройство DFU STM («STM32 BOOTLOADER»/«STM Device in DFU Mode», производитель STMicroelectronics).
 
-* **Прошивка (fw):** `STM32_Programmer_CLI.exe -c port=USB1 -w fw-mchf.hex -v -rst` — адрес 0x08010000 берётся из hex. Для DFU с DfuSe нужен `.dfu` (в релизе его нет) — используйте CubeProgrammer с `.hex`, либо способ A.
+* **Прошивка (fw):** `STM32_Programmer_CLI.exe -c port=USB1 -w fw-mchf.hex -v -rst` — адрес 0x08010000 берётся из hex. С B7 в пакете есть `default/fw-mchf.dfu` (DfuSe 1.1a, CRC32 проверен): альтернатива для STM32CubeProgrammer/DfuSe (точный набор флагов зависит от версии инструмента) или `dfu-util`; при использовании `.hex` адрес берётся из файла. Основной штатный способ — A (§3.2).
 * **Загрузчик (bl):** `STM32_Programmer_CLI.exe -c port=USB1 -w bl-mchf-5.0.4.bin 0x08000000 -v -rst` (или `.hex`). **Не включать полное стирание чипа** (full chip erase) — иначе будут стёрты секторы эмуляции конфигурации 0x08008000..0x0800FFFF и бэкап настроек. Не отключать питание во время записи загрузчика.
 
 **Выход:** после `-rst`/перезагрузки — обычный старт; проверить System Info.
@@ -396,8 +404,9 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 1. Включить (PWR), дождаться главного экрана; проверить отсутствие «мигающего» экрана/циклической перезагрузки.
 2. System Info: `Firmware`, `Build`, `Bootloader`, `RF Board`, `Audio Codec Presence`, `Touchscreen`, `Flash Size (kB)`, `EEPROM`, `CPU` — записать (ID-таблица).
-3. Настройки: v1.2 **не добавляет** новых EEPROM-слотов (последние добавлены в v1.1: 426 VSWR, 430 CW-флаги, 524 AGC; v1.2 — только код/доккоммиты), поэтому при обновлении v1.1→v1.2 настройки должны сохраниться. При обновлении с v1.0/сторонних сборок возможен сброс/неверное чтение (раскладка расширена) — зафиксировать, при необходимости `Restore Config` или ручная перенастройка.
-4. Если после прошивки «пропали» настройки — это известное следствие смены раскладки EEPROM, не дефект v1.2; записать в отчёт.
+3. Настройки: B7 **не меняет раскладку EEPROM** (`EEPROM_FIRST_UNUSED=525`, слоты не двигались; числовые значения `digital_modes_t` сохранены: 0=none, 1=RTTY, 2=BPSK), поэтому после обновления с прежней default-сборки настройки должны сохраниться. B7 закрывает #1675 — защита signature I2C EEPROM: после сохранений EEPROM остаётся `[used]`, калибровки/меню/band memory не портятся.
+4. **Важно (история):** EEPROM, сохранённый opt-in FreeDV-сборкой v1.2/B4 (в ней 1=FreeDV, 2=RTTY, 3=BPSK), теперь читается иначе — один раз заново выбрать `Select DigiMode` (RTTY/BPSK) или `Load Defaults`. Это не дефект B7; при обновлении с обычной (default) сборки не проявляется.
+5. **#1675 (B7):** после первой прошивки выполнить серию «сохранить → выключить → включить» не менее 5 раз (RX-15): `System Info` → `EEPROM` должен оставаться `[used]` (не `[error]`/`[not used]`), калибровки, настройки меню и band memory — на месте. Если пункт `Backup Config` доступен — сохранить бэкап до и после серии и сравнить.
 
 ### 3.5. Загрузчик: проверка 5.0.4 и DFU-экрана
 
@@ -416,17 +425,17 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 | ID | Шаг | Ожидание | Статус |
 |---|---|---|---|
-| FLASH-01 | Обновление прошивки способом A (§3.2) | `Finished.`, перезагрузка, версия n96kp3 | must-pass |
+| FLASH-01 | Обновление прошивки способом A (§3.2) | `Finished.`, перезагрузка, Firmware `2.9.48-n96kp3`, Build `Nov 28 2026 - 17:11:42` | must-pass |
 | FLASH-02 | `fw-mchf.old` на накопителе | файл есть, размер **983 040 Б**, сохранён как бэкап | must-pass |
 | FLASH-03 | Повторное обновление тем же файлом (идемпотентность) | успешно; версия та же | must-pass |
 | FLASH-04 | Режим «только дамп» (без `fw-mchf.bin`) | `Skipping firmware update.`, прошивка не изменилась | nice-to-have |
-| FLASH-05 | Прошивка способом B (DFU, если применимо) | успешно, версия та же | nice-to-have |
+| FLASH-05 | Прошивка способом B (DFU: `.hex`/`.dfu`, если применимо) | успешно, версия/сборка те же | nice-to-have |
 | ID-01 | System Info → `Firmware` | ровно `2.9.48-n96kp3` (`UHSDR_VERSION+4`; `ui_menu.c:719-731`) | must-pass |
-| ID-02 | System Info → `Build` | `Nov 26 2026 - 23:58:46` для релизного бина (если прошит свой пересбор — записать фактическую строку и отметить отклонение) | must-pass |
+| ID-02 | System Info → `Build` | `Nov 28 2026 - 17:11:42` для default-бина B7 (если прошит свой пересбор — записать фактическую строку и отметить отклонение) | must-pass |
 | ID-03 | System Info → `Bootloader` | `5.0.4` (см. BOOT-02) | must-pass |
 | ID-04 | System Info → `RF Board` | `mcHF RF Board` | nice-to-have |
 | ID-05 | System Info → `Audio Codec Presence` | `Yes` | must-pass (базовое железо) |
-| ID-06 | System Info → `Flash Size (kB)` / `EEPROM` | 1024 / тип serial EEPROM + `[not used]` (норма при flash-конфиге; `[used]` — только I2C) | nice-to-have |
+| ID-06 | System Info → `Flash Size (kB)` / `EEPROM` | 1024 / тип serial EEPROM + `[used]` (I2C-конфиг — норма для 24xx1025) или `[not used]` (flash-конфиг); зафиксировать. `[error]`/`[too small]` — записать и разобраться (влияет на #1675) | nice-to-have |
 | ID-07 | System Info → `Touchscreen` | `XPT2046` (или `n/a` — зафиксировать) | nice-to-have |
 | ID-08 | Верхний экран: частота/бэнд/режим/уровень PWR | отображаются, без артефактов | must-pass |
 
@@ -449,12 +458,17 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 3. Переключить `Spectrum Magnify` = `8x` (или touch-zoom): полоса сужается до ~12 кГц, детализация растёт; частота настройки не «уезжает».
 4. Проверить водопад: `Display Menu` → `Wfall Speed`, `Wfall Contrast`, `Wfall Colours`; движение водопада плавное, без остановок/разрывов.
 5. Переключить `Spectrum Type` = `SCOPE`/`OFF` и обратно — без зависаний и артефактов.
+6. **B7: маркеры CW.** `CW Mode Settings` → `CW Side/Offset Freq` (sidetone) = 700 Гц, режим CW. На панораме — одна вертикальная линия-маркер на +700 Гц от несущей; изменить sidetone (500 → 800 Гц) — маркер перемещается; переключить CW/CW-R (длинное **G1**) — маркер зеркалится. Маркер не «пляшет» и не остаётся на старом месте.
+7. **B7: маркеры RTTY.** `Standard Menu` → `Enable DigiModes` (включить), `Select DigiMode` = RTTY, режим DIGI (**G1**); на панораме — два маркера: mark 915 Гц и mark+shift (default shift 170 → ≈915 и ≈1085 Гц). Переключение RTTY→SSB→RTTY — маркеры появляются/исчезают без «застрявших» линий.
+8. **B7: маркеры BPSK.** `Select DigiMode` = BPSK, режим DIGI; два маркера вокруг 500 Гц с разносом по скорости (default 31,25 Bd → ≈484 и ≈516 Гц). Сменить `RX/TX Freq Xlate` (+12 → −12 кГц) — маркеры остаются привязаны к сигналу, не «уезжают» и не дублируются (B7: исправлены неинициализированные индексы и `old_iq_freq_mode`; upstream 80c00c6d).
+9. Вернуться в SSB/AM: лишних маркеров вне CW/DIGI быть не должно.
 
-Критерии: полоса 1x ≈ 96 кГц (два сигнала 30 кГц apart видны одновременно); 8x ≈ 12 кГц; переключения без зависаний; водопад/спектр обновляются.
+Критерии: полоса 1x ≈ 96 кГц (два сигнала 30 кГц apart видны одновременно); 8x ≈ 12 кГц; переключения без зависаний; водопад/спектр обновляются; маркеры CW/RTTY/BPSK стоят на ожидаемых частотах и обновляются при смене параметров/режима/`RX/TX Freq Xlate` (B7, RX-17).
 
 ### 4.2. Перестройка, бэнды, шаги
 
 * Вращение главного энкодера — плавное, без «перескоков»; `STEP+/-` меняет шаг; `BAND+/-` переключает бэнды (80/40/20/10 м проверить); реле LPF слышны, но без «залипаний» и потери приёма.
+* **B7: шаги 1 МГц/10 МГц.** В нормальном режиме нажимать `STEP+` до упора: ряд должен доходить до **1 МГц** (ранее «упирался» в 100 кГц; upstream ea89ed28). `STEP−` возвращает вниз по тому же ряду. **10 МГц** — только в transverter-режиме: `Configuration Menu` → `XVTR Offs/Mult` = 1 (и `XVTR Offset` = 0), затем `STEP+` до 10 МГц; после теста вернуть `XVTR Offs/Mult` = 0. Частота при смене шага не «уезжает».
 * RIT/XIT (если используется) — проверить отображение и возврат.
 * Dynamic Tune Steps: меню `Configuration Menu` → `Dynamic Tune Steps` — при быстром вращении шаг растёт (nice-to-have).
 
@@ -463,8 +477,9 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 * `G2` (коротко) циклически переключает DSP-режимы: `OFF → NR → AUTO NOTCH → NR+NOTCH → MANUAL NOTCH → PEAK` (`audio_driver.h:519-527`); текущий режим виден в индикаторе энкодера.
 * Включить NR: шум/шипение заметно снижаются, речь разборчива, без «металлического»/«водяного» призвука; `DSP Functions Menu` → `DNR Threshold` меняет агрессивность.
 * Выключить NR — звук возвращается без щелчка/тишины.
-* **A2-проверка (обязательно):** переключиться в DIGI-режим (например RTTY/BPSK; при необходимости `Standard Menu` → `Enable DigiModes`), затем вернуться в USB/LSB; включить NR — приём должен работать, без «мёртвой тишины»/NaN (`AudioNr_Prepare()` сбрасывает NR при выходе из DIGI, `audio_driver.c:1511-1522`).
+* **Проверка #1749 (обязательно):** переключиться в DIGI-режим (например RTTY/BPSK; при необходимости `Standard Menu` → `Enable DigiModes`), затем вернуться в USB/LSB; включить NR — приём должен работать, без «мёртвой тишины»/NaN (`AudioNr_Prepare()` сбрасывает NR при выходе из DIGI, `audio_driver.c:1454-1462`, `audio_nr.c:260`).
 * NB: `M2` (энкодер 2 режим)/меню `RX Noise-Blanker Level` — включить/выключить, проверить отсутствие влияния на полезный сигнал (nice-to-have).
+* **B7: DSP-маска.** Нажимая `G2`, пройти весь список режимов: `OFF → NR → AUTO NOTCH → NR+NOTCH → MANUAL NOTCH → PEAK → OFF`. Все пункты доступны, список не «залипает» на `DSP OFF` и не пропускает NOTCH/PEAK (B7: нулевая/битая маска из EEPROM ремонтируется в полный список, `DSP OFF` присутствует всегда; upstream ec7311b5). Проверить после `Load Defaults` (F1+F3+F5, подтвердить BAND+/BAND−; §8.3) и после смены бэнда — список по-прежнему полный. **Проверка битой маски (с панели):** открыть DSP-клавиатуру касанием индикатора/бокса DSP, длинными нажатиями отключить все 5 ключей (`NR`, `AUTO NOTCH`, `NR+NOTCH`, `MAN NOTCH`, `PEAK`; ключ `DSP OFF` не отключается), сохранить настройки (F1 длинно или штатное выключение) и перезагрузить — после старта все режимы снова доступны (нулевая маска ремонтируется в полный список; до B7 оставался только `DSP OFF`).
 
 ### 4.4. Фильтры 300 Гц … 2.9 кГц (must-pass)
 
@@ -493,13 +508,16 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 * **Числовой dBm-индикатор в этой сборке принудительно выключен** (NIZZZ: `EEPROM_DISPLAY_DBM` диапазон 0..0, `ui_configuration.c:189`; `ui_spectrum.c:2441`); его отсутствие — **не FAIL**, а известное ограничение. S-метр показывает S-единицы.
 * Нижний индикатор: `F2` длинно переключает режим SWR/ALC/AUD (`UiAction_ChangeLowerMeterUp`; отображение используется в TX, см. §5); проверить переключение без артефактов.
 
-### 4.8. Сохранение настроек в EEPROM (must-pass)
+### 4.8. Сохранение настроек в EEPROM, несколько циклов (must-pass, B7 #1675)
 
-1. Изменить несколько параметров: частоту/бэнд, фильтр, уровень мощности (G3), `VSWR Protection` = 5, `Smeter calibrate` = +2.
-2. Выключить штатно: **длинное нажатие PWR** (только в RX) → экран `Powering off...`, затем `Saving settings to I2C EEPROM` (или `Saving settings to Flash Memory` — зависит от того, где хранится конфигурация, `ui_driver.c:5025-5030`) / `Saving settings finished` (`ui_driver.c:5018-5050`, `7300-7313`).
-3. Включить — значения восстановились (включая `VSWR Protection = 5`; после теста вернуть 3).
-4. Проверить «выключение без сохранения»: зажать **BAND+** и длинно нажать PWR → `...without saving settings...` (`ui_driver.c:7294-7297`); последние изменения не сохраняются (nice-to-have).
-5. Длинное нажатие **F1** — «сохранить настройки» без выключения (индикация `Saving settings...`; `ui_driver.c:6690-6716`).
+1. Записать «эталон» настроек: частота/бэнд (40 м и 20 м — разные частоты), фильтр, уровень мощности (G3), `VSWR Protection` = 5, `Smeter calibrate` = +2, один слот RX EQ; зафиксировать калибровки КСВ (`Pwr. Det. Null`, `<band> Coupling Adj.`), `PA Bias`.
+2. Выключить штатно: **длинное нажатие PWR** (только в RX) → экран `Powering off...`, затем `Saving settings to I2C EEPROM` (если serial EEPROM используется) или `Saving settings to Flash Memory` (flash-конфиг) / `Saving settings finished` (`ui_driver.c:5018-5050`, `7300-7313`).
+3. Включить — значения восстановились (включая `VSWR Protection = 5`; после теста вернуть 3), `System Info` → `EEPROM` = `[used]` (при I2C-конфиге).
+4. **#1675: повторить шаги 1–3 не менее 5 раз подряд**, меняя при каждом цикле 1–2 параметра (меню, фильтр, частоту на другом бэнде). Ожидание: после каждого цикла ранее сохранённые параметры на месте, `EEPROM` не переходит в `[error]`/`[not used]`, калибровки не портятся. Дополнительно: 3 цикла «сохранить длинным F1 без выключения» (индикация `Saving settings...`; `ui_driver.c:6690-6716`) + штатное выключение.
+5. **Band memory:** выставить на 40 м 7 050 000, на 20 м 14 074 000; сохранить/выключить/включить; переключать бэнды `BAND+/−` — на каждом восстанавливается своя последняя частота/режим (per-band memory в EEPROM).
+6. «Выключение без сохранения»: зажать **BAND+** и длинно нажать PWR → `...without saving settings...` (`ui_driver.c:7294-7297`); последние изменения не сохраняются (nice-to-have).
+7. Если доступен `Backup Config` (I2C-EEPROM) — сохранить бэкап до и после серии, проверить `Restore Config` (nice-to-have).
+8. Если после серии EEPROM читается как `[not used]`/`[error]` или настройки «съехали» — это **FAIL #1675**: сохранить симптом, дамп/скриншоты, не форматировать EEPROM до выяснения; сообщить сопровождающему.
 
 ### 4.9. Общее качество приёма, AGC, регрессия RX
 
@@ -516,15 +534,19 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 | RX-03 | Spectrum Type DUAL/SCOPE/WFALL/OFF + waterfall настройки | переключения без зависаний, водопад движется | nice-to-have |
 | RX-04 | Перестройка/шаги/бэнды | плавно, реле без залипаний | must-pass |
 | RX-05 | NR вкл/выкл, DNR Threshold | шум снижается, речь разборчива, без артефактов | must-pass |
-| RX-06 | A2: DIGI→USB, затем NR | приём жив, без тишины/NaN | must-pass |
+| RX-06 | #1749: DIGI→USB, затем NR | приём жив, без тишины/NaN | must-pass |
 | RX-07 | Фильтры CW 300 Гц и SSB 2.9k (слоты 1..4, G4) | полоса меняется, индикатор корректен | must-pass |
 | RX-08 | Режимы USB/LSB/CW/AM/FM (G1) | приём во всех, без зависаний | must-pass |
 | RX-09 | RX EQ / manual notch / peak | эффект слышен/виден, без самовозбуждения | nice-to-have |
 | RX-10 | S-метр + Smeter calibrate | реагирует, калибровка работает; dBm выключен (норма) | must-pass (базово) |
-| RX-11 | EEPROM: сохранить/выключить/включить | настройки восстановились | must-pass |
+| RX-11 | EEPROM: сохранить/выключить/включить | настройки восстановились; `EEPROM` = `[used]` при I2C-конфиге | must-pass |
 | RX-12 | Выключение без сохранения (BAND+ + PWR) | изменения не сохранены | nice-to-have |
 | RX-13 | 15 мин приёма со спектром | без зависаний/пропаданий звука | must-pass |
 | RX-14 | AGC пресеты | AGC работает, без «затыканий» | nice-to-have |
+| RX-15 | **B7 #1675:** 5 циклов save/reload с изменениями; band memory 40/20 м; длинное F1 | калибровки/меню/band memory на месте; EEPROM остаётся `[used]` (не `[error]`/`[not used]`) | must-pass |
+| RX-16 | **B7:** шаги 1 МГц (STEP+ в нормальном режиме) и 10 МГц (transverter, XVTR Offs/Mult=1) | оба шага доступны; частота не «уезжает»; после теста XVTR Offs/Mult = 0 | must-pass |
+| RX-17 | **B7:** маркеры CW/RTTY/BPSK, смена sidetone и `RX/TX Freq Xlate`, переключение режимов | позиции и обновление корректны, лишних маркеров нет | must-pass |
+| RX-18 | **B7:** DSP-маска: полный цикл G2, после Load Defaults/смены бэнда, после отключения всех ключей DSP-клавиатуры и перезагрузки | NR/NOTCH/PEAK доступны, список не «залипает» на DSP OFF (битая маска ремонтируется) | must-pass |
 
 ---
 
@@ -621,7 +643,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 ## 6. VSWR-защита PA — главный блок (VSWR)
 
-Это основной блок приёмки этапа A (v1.1 P1-1…P1-3 + v1.2 A1). Сначала прочитать §0.4 и §5.8 (индикация на 50 Ом должна быть проверена), затем выполнять сценарии по возрастанию риска. Устройство защиты, калибровка датчика КСВ и матрица нагрузок подробно — в [docs/VSWR.md](VSWR.md) §2/§5/§6 (здесь — приёмочные шаги и критерии).
+Это основной блок приёмки этапа A (P1-1…P1-3 + A1). Сначала прочитать §0.4 и §5.8 (индикация на 50 Ом должна быть проверена), затем выполнять сценарии по возрастанию риска. Устройство защиты, калибровка датчика КСВ и матрица нагрузок подробно — в [docs/VSWR.md](VSWR.md) §2/§5/§6 (здесь — приёмочные шаги и критерии).
 
 ### 6.1. Как защита устроена (по коду — что и почему ожидаем)
 
@@ -683,7 +705,9 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 ### 7.1. CAT (FT-817 эмуляция, Hamlib ≥4.3)
 
-Интерфейс — виртуальный COM-порт в составе композитного USB-устройства (`cat_driver.c`; FT-817 команды: `SET_FREQ 0x01, GET_FREQ 0x03, PTT 0x08/0x88, MODE 0x07, READ_TX_STATE 0xbd, EEPROM 0xbb/0xbc, 0xf7` и др., `cat_driver.c:717-732`). Поддержка `get_vfo` для Hamlib 4.3 уже в базе Nizar; в v1.1 добавлена эмуляция `0x65` для WSJT-X (P1-5). Смена бэнда/фильтра во время TX блокируется (`CatDriver_IsChangeBandModeAllowed()`, `cat_driver.c:60-63`), ответ — ACK.
+Интерфейс — виртуальный COM-порт в составе композитного USB-устройства (`cat_driver.c`; FT-817 команды: `SET_FREQ 0x01, GET_FREQ 0x03, PTT 0x08/0x88, MODE 0x07, READ_TX_STATE 0xbd, EEPROM 0xbb/0xbc, 0xf7` и др., `cat_driver.c:717-732`). Поддержка `get_vfo` для Hamlib 4.3 уже в базе Nizar; исторически в v1.1 добавлена эмуляция `0x65` для WSJT-X (P1-5). Смена бэнда/фильтра во время TX блокируется (`CatDriver_IsChangeBandModeAllowed()`, `cat_driver.c:60-63`), ответ — ACK.
+
+**B7 (fork `f86fd1e`, `cat_driver.c:1025-1180`):** (1) `bc` сбрасывается на **каждую** команду — команда без ответа (NOOP `0xFF` и т.п.) больше не повторяет длину/байты ответа предыдущей команды; (2) `SET_FREQ` валидирует BCD: кадр с нибблом >9 — не частота (не применяется, ACK не выдаётся); (3) единый helper `CatDriver_TranslateOffset()` для чтения и записи в DIG-IQ: signed translate offset + guard от wrap (~4,3 ГГц при отрицательном offset).
 
 **Подключение:**
 
@@ -691,6 +715,24 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 2. Если COM-порта нет: установить драйвер USB CDC (Windows 10/11 обычно ставит автоматически); проверить кабель/порт. Зафиксировать фактический COM-порт.
 3. Hamlib/WSJT-X: Rig = **FT-817** (FT-817ND); Serial Port = COMx; Baud = 38400 (для USB CDC скорость не критична, но многие программы требуют значение); PTT = CAT (или RTS — только если включён пункт `PTT via virtual RTS`); Data bits 8, stop 1, no parity.
 4. `rigctl -l | findstr /i "FT-817"` → числовой ID модели для CLI; проверить: `rigctl -m <ID> -r COMx -s 38400 f`.
+
+**B7 — сырые CAT-кадры для CAT-11/12** (PowerShell; FT-817: 4 байта BCD + байт команды = 5 байт):
+
+```powershell
+$sp = New-Object System.IO.Ports.SerialPort COM7,38400,None,8,One
+$sp.ReadTimeout = 400; $sp.Open()
+function Send-Cat([byte[]]$b) {
+  $sp.Write($b,0,$b.Length); Start-Sleep -Milliseconds 120
+  $buf = New-Object byte[] 32
+  try { $n = $sp.Read($buf,0,32); ($buf[0..($n-1)] | ForEach-Object { $_.ToString('X2') }) -join ' ' }
+  catch { '<нет ответа>' }
+}
+Send-Cat ([byte[]](0x00,0x14,0x07,0x40,0x01))   # SET_FREQ 14.074.000 -> ACK 00
+Send-Cat ([byte[]](0x0F,0x14,0x07,0x40,0x01))   # невалидный BCD -> <нет ответа>
+Send-Cat ([byte[]](0,0,0,0,0x03))               # GET_FREQ -> 5 байт с прежней частотой
+Send-Cat ([byte[]](0,0,0,0,0xFF))               # NOOP -> <нет ответа> (не старый ответ)
+$sp.Close()
+```
 
 | ID | Тест | Ожидание | Статус |
 |---|---|---|---|
@@ -704,6 +746,9 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 | CAT-08 | Длительный polling: WSJT-X 10 мин | без CAT-timeout/отвалов, водопад/декод не встают | must-pass (базово) |
 | CAT-09 | CAT + USB-аудио одновременно | оба работают одновременно | must-pass |
 | CAT-10 | `PTT via virtual RTS` (если включён) | PTT по RTS работает; иначе — NA | nice-to-have |
+| CAT-11 | **B7:** неверный BCD-кадр `SET_FREQ` (ниббл > 9, например `0F 14 07 40 01`) | QRG **не меняется**; ответ на невалидный кадр не выдаётся; следующий `GET_FREQ` возвращает прежнюю частоту; Hamlib/WSJT-X продолжают обмен | must-pass |
+| CAT-12 | **B7:** после успешного `GET_FREQ` (5 байт) или `SET_FREQ` (ACK) отправить NOOP `00 00 00 00 FF` | **новых байт нет** — не повторяется ответ предыдущей команды; после NOOP обычный обмен работает | must-pass |
+| CAT-13 | **B7 (DIG-IQ):** `Compressor & Inputs` → `TX Input Select` = `DIG I/Q`; `Configuration Menu` → `CAT-DIQ-FREQ-XLAT` ON и OFF; `SET_FREQ F`, затем `GET_FREQ` | чтение и запись используют один и тот же **знаковый** offset (`AudioDriver_GetTranslateFreq()`): после `SET_FREQ F` опрос возвращает F (±10 Гц), без wrap в ~4,3 ГГц; проверить при `RX/TX Freq Xlate` = RX +6/+12 и −6/−12 кГц. Если для отрицательного offset SET игнорируется или частота расходится — фиксировать FAIL (знаковость/guard offset); фактические center/displayed записать | must-pass |
 
 ### 7.2. USB-аудио 96 кГц
 
@@ -778,7 +823,7 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 | REG-07 | Нагрев/поведение PA после VSWR-сценариев (A1-R2) | умеренный нагрев, без термоотказа/зависания | nice-to-have |
 | REG-08 | Щелчки/попы при TX/RX (muting) | без громких щелчков (допустимы тихие) | nice-to-have |
 | REG-09 | CW-декодер (если включали) | включается/выключается без зависаний | nice-to-have |
-| REG-10 | Повторная прошивка/откат (если выполнялись) | после возврата на v1.2 всё работает (ID, TX/RX) | must-pass (если откат был) |
+| REG-10 | Повторная прошивка/откат (если выполнялись) | после возврата на default B7 всё работает (ID, TX/RX, EEPROM); после отката на Nizar — `2.9.48`/`Nov 24 2026 - 13:28:37` | must-pass (если откат был) |
 
 ---
 
@@ -788,21 +833,21 @@ STM32_Programmer_CLI.exe -c port=SWD -r 0x08000000 0x080FFFFF "backup-full-1MiB.
 
 | Блок | Обязательные ID | Что доказываем |
 |---|---|---|
-| Артефакты | ART-01…ART-09 | прошит именно релизный v1.2, целостность и бюджет |
+| Артефакты | ART-01…ART-14, ART-16 | прошит именно default B7 (GCC 9.3.1): целостность, `.dfu`, FreeDV отсутствует, бюджет |
 | Подготовка | PREP-02, PREP-04, PREP-06, PREP-08 | бэкап, носитель, нагрузки |
 | Прошивка | FLASH-01, FLASH-02, FLASH-03 | штатное обновление и дамп предыдущей прошивки |
 | Загрузчик | BOOT-01, BOOT-02, BOOT-04, BOOT-06 | вход, версия 5.0.4, DFU-экран, повторяемость |
 | Идентификация | ID-01, ID-02, ID-03, ID-05, ID-08 | Firmware/Build/Bootloader и базовое железо |
-| RX | RX-01, RX-02, RX-04, RX-05, RX-06, RX-07, RX-08, RX-11, RX-13 | панорама 96k, NR/A2, фильтры, режимы, EEPROM, стабильность |
+| RX | RX-01, RX-02, RX-04, RX-05, RX-06, RX-07, RX-08, RX-11, RX-13, **RX-15, RX-16, RX-17, RX-18** | панорама 96k, NR (#1749), фильтры, режимы, EEPROM/#1675, шаги, маркеры, DSP-маска, стабильность |
 | TX | TX-01, TX-02, TX-03, TX-05, TX-07, TX-08, TX-10, TX-12, TX-15 | передача на эквиваленте, уровни, Tune-восстановление, CW/PTT, блокировки, индикация |
 | VSWR | **VSWR-01…VSWR-10** | нет ложных trip; trip по порогу; `SWR!`; **A1** (мощность не возвращается); recovery; OFF |
-| CAT | CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-08, CAT-09 | Hamlib обмен, get_vfo, PTT, блокировка бэнда в TX |
+| CAT | CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-08, CAT-09, **CAT-11, CAT-12, CAT-13** | Hamlib обмен, get_vfo, PTT, блокировка бэнда в TX, BCD-валидация, отсутствие «залипшего» ответа, translate offset в DIG-IQ |
 | USB | USB-01, USB-02, USB-03, USB-04, USB-05 | 96 кГц аудио, запись/воспроизведение, совместно с CAT |
 | Регрессия | REG-01, REG-02, REG-03, REG-04, REG-05 | UI/VFO, циклы питания, soak, отсутствие ложных trip |
 
 ### 9.2. Nice-to-have (не блокируют приёмку, но фиксируются)
 
-ART-10…ART-12, PREP-05, FLASH-04/05, ID-04/06/07, RX-03/09/12/14, TX-04/06/09/11/13/14, VSWR-11…VSWR-14, CAT-06/07/10, USB-06/07/08, REG-06…REG-10.
+ART-15, ART-17, PREP-05 (только flash-вариант), FLASH-04/05, ID-04/06/07, RX-03/09/12/14, TX-04/06/09/11/13/14, VSWR-11…VSWR-14, CAT-06/07/10, USB-06/07/08, REG-06…REG-10.
 
 ### 9.3. Условия немедленного FAIL (независимо от остальных результатов)
 
@@ -811,7 +856,7 @@ ART-10…ART-12, PREP-05, FLASH-04/05, ID-04/06/07, RX-03/09/12/14, TX-04/06/09/
 3. **A1 не работает**: при активном foldback смена мощности (PWR-энкодер/G3) поднимает выходную мощность (VSWR-06).
 4. Зависание/перезагрузка **во время передачи** или требование передёрнуть питание для выхода из TX.
 5. Передача при отсутствии нагрузки/при отказе индикации (в т.ч. TX-10 не блокирует TX вне бэндов).
-6. Потеря/порча настроек EEPROM после штатного выключения (RX-11) или «кирпич» после прошивки/отката.
+6. Потеря/порча настроек, калибровок или band memory после штатного выключения и серии сохранений (RX-11/RX-15, #1675), либо «кирпич» после прошивки/отката.
 
 ### 9.4. Формула вердикта
 
@@ -843,16 +888,17 @@ ART-10…ART-12, PREP-05, FLASH-04/05, ID-04/06/07, RX-03/09/12/14, TX-04/06/09/
 Структура (пример):
 
 ```
-v12-field-YYYYMMDD-<tester>/
-  README.txt                 # дата, экземпляр, железо, БП, нагрузки, версии, кто проводил
-  ART_checks.txt             # вывод §1.2/§1.3/§1.4 (PowerShell)
+b7-field-YYYYMMDD-<tester>/
+  README.txt                 # дата, экземпляр, железо, БП, нагрузки, версии (Firmware/Build/Bootloader), кто проводил
+  ART_checks.txt             # вывод §1.2/§1.3/§1.4/§1.5 (PowerShell)
   log-journal.csv            # журнал по форме §10.2 (ID/шаг/ожидание/факт/статус/evidence)
-  photos/                    # System Info, меню VSWR, экраны bootloader/DFU, стенд
-  video/                     # VSWR-03/04/05/06/07 (slow-mo), Tune, обновление прошивки
+  photos/                    # System Info, меню VSWR, экраны bootloader/DFU, стенд, шаги 1/10 МГц, DSP-список, маркеры
+  video/                     # VSWR-03/04/05/06/07 (slow-mo), Tune, обновление прошивки, маркеры CW/RTTY/BPSK (RX-17)
   audio/                     # RX-записи, CW sidetone, ALC/компрессор
-  cat/                       # вывод rigctl, скриншоты WSJT-X (Test CAT/PTT)
+  cat/                       # вывод rigctl, скриншоты WSJT-X (Test CAT/PTT), сырые CAT-кадры CAT-11/12
+  eeprom/                    # скриншоты EEPROM [used], до/после 5 циклов save/reload (RX-15, #1675)
   usb/                       # скриншоты форматов Windows/Linux, wav 96k, dmesg
-  firmware/                  # fw-mchf.old, дампы, SHA-256, вывод dfu/programmer
+  firmware/                  # fw-mchf.old, rollback-дампы, SHA-256, вывод dfu/programmer
 ```
 
 **Обязательно фиксировать:**
@@ -860,7 +906,8 @@ v12-field-YYYYMMDD-<tester>/
 * фото экрана System Info (Firmware/Build/Bootloader) — доказательство ID;
 * фото вывода ART_checks (хеши/размеры) или сам файл;
 * видео VSWR-сценариев в slow-mo с видимым экраном и внешним ваттметром (для таймингов и A1);
-* лог WSJT-X/rigctl (CAT-02…CAT-05), скриншоты Test CAT/PTT;
+* лог WSJT-X/rigctl (CAT-02…CAT-05, CAT-08/09), скриншоты Test CAT/PTT; сырые CAT-кадры для B7 (CAT-11/12): невалидный BCD и NOOP — с ответами/«тишиной»;
+* скриншоты B7-регрессий: шаг 1/10 МГц, маркеры CW/RTTY/BPSK, полный DSP-список, `EEPROM` = `[used]` после серии сохранений (RX-15…RX-18);
 * скриншот формата USB-аудио 96 кГц и WAV-запись ≥1 мин (USB-02/03);
 * журнал с числами (Вт, КСВ, мс/с, °C) — не «работает/не работает».
 
@@ -877,34 +924,32 @@ v12-field-YYYYMMDD-<tester>/
 
 ### 10.3. Откат
 
-**10.3.1. Прошивка: v1.2 → v1.1 (если требуется).**
+**10.3.1. Прошивка: default B7 → оригинальная прошивка Nizar GCC9 (если требуется).**
 
-Артефакты отката — `release/v1.1/` (тег v1.1):
+Артефакт отката — `release/bench-2026-11-27/rollback-nizar-gcc9/`:
 
-| Файл | Размер | SHA-256 | Версия после прошивки |
-|---|---:|---|---|
-| `fw-mchf.bin` | 321 128 | `1D33924912D8DC713237530776867C397FAA83BEC910843FEC2687983F8B9E29` | `2.9.48-n96kp2` (`fwv-2.9.48-n96kp2`) |
-| `bl-mchf-5.0.4.bin` | 31 620 | `B1FE331C02CF7CF2B36B03E2E996D58F9619EA765980BA76DC28CCF40D3D9B9A` | — (загрузчик) |
-| `bl-mchf-4.1.2-known-good.bin` | 31 496 | `933249535DD5CACB871708802C4D09549AB84E2D4DA7AE53A69BB6E2FF3B8CA1` | — (загрузчик для отката) |
+| Файл | Размер | Версия/сборка после прошивки |
+|---|---:|---|
+| `rollback-nizar-gcc9/fw-mchf.bin` | 317 644 | `2.9.48`, Build `Nov 24 2026 - 13:28:37` — проверенная оригинальная прошивка Nizar (GCC 9.3.1) |
+| `bootloader/bl-mchf-5.0.4.bin` | 31 620 | — (загрузчик 5.0.4, уже установлен; отдельно шить не требуется) |
 
-Порядок: проверить SHA по `release/v1.1/SHA256SUMS.txt` (аналогично §1.2; `fw-mchf.bin` — `1D3392…9E29`) → подготовить носитель с `fw-mchf.bin` из `release/v1.1` → прошить способом A (§3.2) или B (§3.3) → System Info: `Firmware = 2.9.48-n96kp2`, `Build` — зафиксировать фактическую строку → быстрый smoke: RX на 50 Ом/антенну, TX 0,5 Вт в эквивалент, VSWR-02 (50 Ом, отсутствие `SWR!`). Настройки EEPROM: v1.1 и v1.2 имеют одинаковую раскладку (v1.2 новых слотов не добавляет), поэтому должны сохраниться; при аномалиях — `Restore Config`/дефолты.
+Порядок: сверить SHA-256 `rollback-nizar-gcc9/fw-mchf.bin` по `SHA256SUMS.txt` пакета (§1.2; побайтовые признаки — §1.3: `fwv-2.9.48`, `fwt-Nov 24 2026 - 13:28:37`) → скопировать файл в корень FAT32-накопителя под именем ровно `fw-mchf.bin` → прошить способом A (§3.2) или B (§3.3) → System Info: `Firmware = 2.9.48`, `Build = Nov 24 2026 - 13:28:37`, `Bootloader = 5.0.4` → быстрый smoke: RX, TX 0,5 Вт в эквивалент, VSWR-02 (50 Ом, отсутствие `SWR!`). Настройки EEPROM: раскладка B7 и исходной Nizar совместима (B7 слоты и значения `digital_modes_t` не менял), но после отката проверить калибровки/меню; при аномалиях — `Restore Config`/дефолты (§10.3.4).
 
-**10.3.2. Загрузчик: 5.0.4 → 4.1.2 known-good (только при проблемах; риск «кирпича»).**
+**10.3.2. Загрузчик: откат пакетом B7 не предусмотрен.**
 
-* Только DFU/SWD (§3.3): `STM32_Programmer_CLI.exe -c port=USB1 -w bl-mchf-4.1.2-known-good.bin 0x08000000 -v -rst`.
-* **Не включать полное стирание чипа** (full chip erase): будут стёрты секторы эмуляции конфигурации 0x08008000..0x0800FFFF (бэкап настроек) и, возможно, данные; при стирании чипа — заново `Restore Config`/дефолты.
-* После перезагрузки: System Info → `Bootloader = 4.1.2` (строка `Version: 4.1.2`), прошивка стартует; загрузчик 4.1.2 совместим с прошивкой 2.9.48 (см. docs/PATCHES.md P2-1, docs/BOOTLOADER.md).
-* Перед операцией обязательно снять полный дамп 1 МиБ (§2.4, вариант 2), если доступен SWD.
+* В пакете B7 — только известный рабочий загрузчик **5.0.4 (31 620 Б)**; прежний 4.1.2 known-good (31 496 Б) в пакет **не входит**. Загрузчик 5.0.4 совместим с обеими прошивками (B7 default и rollback Nizar).
+* Менять загрузчик только при подтверждённой проблеме и только DFU/SWD (§3.3), с предварительным полным дампом 1 МиБ (§2.4, вариант 2) и согласованием SHA-256/артефакта.
+* **Не включать полное стирание чипа** (full chip erase): будут стёрты секторы конфигурации 0x08008000..0x0800FFFF (если используются) и данные; при стирании чипа — заново `Restore Config`/дефолты.
 
 **10.3.3. «Кирпич»/не стартует.**
 
-1. ROM-DFU: BAND+ при включении (§3.3; **работает только при живом загрузчике** — иначе SWD/BOOT0, см. docs/BOOTLOADER.md §7.3) → прошить `fw-mchf.hex`/`bl-mchf-5.0.4.hex`; при необходимости — загрузчик 4.1.2.
+1. ROM-DFU: BAND+ при включении (§3.3; **работает только при живом загрузчике** — иначе SWD/BOOT0, см. docs/BOOTLOADER.md §7.3) → прошить `default/fw-mchf.hex`/`default/fw-mchf.dfu` и/или `bootloader/bl-mchf-5.0.4.hex` из пакета B7.
 2. Если DFU недоступен — метод P6-джампера/программатора (см. `mchf-eclipse/useful_manuals/bootloader_install.pdf`, upstream `bootloader_doc.md`); подробности — [docs/BOOTLOADER.md](BOOTLOADER.md).
 3. Не разбирать трансивер под напряжением; при сомнениях — остановиться и зафиксировать.
 
-**10.3.4. Сброс настроек к дефолтам** (если после отката/обновления настройки неадекватны): при включении удерживать **F1+F3+F5** → экран `ALL DEFAULTS` / `-> LOAD REQUEST <-`; подтвердить, удерживая **BAND+ и BAND−** (настройки сохранятся при выключении), либо **PWR** — обычный старт (`ui_driver.c:5476-5580`). После сброса — заново выставить: `VSWR Protection = 3`, калибровки КСВ (FWD/REV), PA bias/уровни, фильтры; сверить с бэкапом значений (§2.2).
+**10.3.4. Сброс настроек к дефолтам** (если после отката/обновления настройки неадекватны): при включении удерживать **F1+F3+F5** → экран `ALL DEFAULTS` / `-> LOAD REQUEST <-`; подтвердить, удерживая **BAND+ и BAND−** (настройки сохранятся при выключении), либо **PWR** — обычный старт (`ui_driver.c:5476-5580`). После сброса — заново выставить: `VSWR Protection = 3`, калибровки КСВ (FWD/REV), PA bias/уровни, фильтры, `Select DigiMode` (RTTY/BPSK — обязательно, если EEPROM достался от opt-in FreeDV-сборки — история, см. §3.4); сверить с бэкапом значений (§2.2).
 
-**10.3.5. Возврат на v1.2** после отката — тем же способом (A/B), проверить ID-01…ID-03 и повторить короткий smoke (RX-04/05, TX-01, VSWR-02).
+**10.3.5. Возврат на default B7** после отката — тем же способом (A/B) из `default/fw-mchf.bin` пакета; проверить ID-01…ID-03 (Build `Nov 28 2026 - 17:11:42`) и повторить короткий smoke (RX-04/05, TX-01, VSWR-02, RX-15 — повторное сохранение/восстановление EEPROM).
 
 ---
 
@@ -916,15 +961,17 @@ v12-field-YYYYMMDD-<tester>/
 |---|---|
 | VSWR Protection (1=OFF…10) | `Configuration Menu` → `VSWR Protection` |
 | TX on Out-Of-Band Freq., Transmit Disable | `Configuration Menu` |
+| CAT-DIQ-FREQ-XLAT, XVTR Offs/Mult, XVTR Offset | `Configuration Menu` |
 | Tune Power Level, Tune Tone (SSB), PA Bias, Pwr. Display mW, Pwr. Det. Null, Coupling Adj. | `PA Configuration` |
 | Spectrum Type, Spectrum Magnify, Wfall Speed/Contrast/Colours, `Smeter calibrate` | `Display Menu` |
+| Enable DigiModes, Select DigiMode (RTTY/BPSK), RX/TX Freq Xlate, CW Mode | `Standard Menu` |
 | SSB/CW/AM фильтры, RX EQ | `RX Filter & Equaliz` |
 | TX EQ, TX voice filter | `TX Filter & Equaliz` |
 | TX Input Select, Compressor | `Compressor & Inputs` |
 | CW Keyer Mode/Speed/Weight, Sidetone, Paddle Reverse, TX->RX Delay | `CW Mode Settings` |
 | DNR Threshold, Noise-Blanker Level | `DSP Functions Menu` |
 | Firmware/Build/Bootloader/RF Board/Codec/Touchscreen/Flash/EEPROM/CPU | `System Info` |
-| Backup/Restore Config (если доступны) | `Standard Menu` |
+| Backup/Restore Config (доступны при I2C-EEPROM; при flash-конфиге — `n/a`) | `Standard Menu` |
 | Defaults на старте | F1+F3+F5 при включении → экран `ALL DEFAULTS` → подтвердить BAND+ и BAND− (или PWR — обычный старт) |
 | Сохранить настройки | F1 длинно; штатное выключение (длинное PWR) сохраняет |
 | Выключить без сохранения | BAND+ + длинное PWR |
@@ -933,25 +980,30 @@ v12-field-YYYYMMDD-<tester>/
 
 ## Приложение B. Быстрая шпаргалка ожидаемых значений
 
-> Таблица ниже — для v1.2 (GCC 15.2.1, **невалидна**, не прошивать). Для актуального пакета
-> GCC 9.3.1 (bench-2026-11-27): fw 312 216 Б, Build `Nov 27 2026 - 14:55:12`, flash
-> 312 216 / 983 040 (запас 670 824), RAM 42 392 / 131 072, CCM 63 476 / 65 536, загрузчик
-> known-good 31 620 / 32 768 (GCC9 all-сборка 32 416).
+> Актуально для default-сборки пакета B7 `release/bench-2026-11-27/` (**GCC 9.3.1**, `main` `ce4ee17b`).
+> Исторические числа (B6 — GCC 9.3.1, v1.2 — GCC 15.2.1) не использовать; SHA — только из `SHA256SUMS.txt` пакета.
 
 | Параметр | Ожидание |
 |---|---|
 | Firmware (System Info) | `2.9.48-n96kp3` |
-| Build (System Info) | v1.2: `Nov 26 2026 - 23:58:46` (GCC15); GCC9-пакет: `Nov 27 2026 - 14:55:12` |
+| Build (System Info) | `Nov 28 2026 - 17:11:42` (своя пересборка — фактическая строка) |
 | Bootloader (System Info) | `5.0.4` |
-| `fw-mchf.bin` | 321 392 Б; SHA `FD5D…951A` |
-| `bl-mchf-5.0.4.bin` | 31 620 Б; SHA `B1FE…9B9A` |
-| `bl-mchf-4.1.2-known-good.bin` | 31 496 Б; SHA `9332…8CA1` |
-| Flash fw | 321 392 / 983 040 (32,7 %), запас 661 648 |
-| RAM fw | 42 616 / 131 072 |
-| CCM fw | 63 476 / 65 536 (96,9 %), запас 2 060 |
-| Flash bl | 31 620 / 32 768 (96,5 %), запас 1 148 |
+| `default/fw-mchf.bin` | 312 128 Б; SHA — по `SHA256SUMS.txt` |
+| `default/fw-mchf.hex` / `.dfu` | 878 003 / 312 437 Б (DFU: DfuSe 1.1a, CRC32 OK) |
+| `bootloader/bl-mchf-5.0.4.bin` | 31 620 Б; SHA — по `SHA256SUMS.txt` |
+| `rollback-nizar-gcc9/fw-mchf.bin` | 317 644 Б; `2.9.48`, Build `Nov 24 2026 - 13:28:37` |
+| Flash fw | 312 128 / 983 040 (31,7 %), запас 670 912 |
+| RAM fw | 42 344 / 131 072 (запас 88 728) |
+| CCM fw | 63 464 / 65 536 (96,8 %), запас 2 072 |
+| Flash bl | 31 620 / 32 768 (96,5 %), запас 1 148 (GCC9 all-сборка 32 416 — в пакет не входит) |
+| Предупреждения | all-сборка 50 (baseline), firmware 46 |
+| Host-тесты | 1741 PASS / 0 failed / 3 known |
+| FreeDV/Codec2 | **отсутствуют** (B7; строки в `.bin` — ABSENT) |
 | Панорама RX | 96 кГц (1x, 375 Гц/бин); 12 кГц (8x, 46,9 Гц/бин) |
+| Шаги перестройки | 1 Гц … 100 кГц, **1 МГц** (нормальный режим), **10 МГц** (transverter: `XVTR Offs/Mult`=1) |
+| Маркеры спектра | CW: sidetone (700 Гц); RTTY: 915 и 915+shift (default 170 → ≈1085 Гц); BPSK: 500 ± скорость/2 (default 31,25 Bd → ≈484/516 Гц) |
 | USB-аудио | 2 канала, 16 бит, 96 000 Гц; ` USB mchf 96KHz ` |
+| EEPROM (RS-918) | serial 24xx1025; `System Info` → `EEPROM` = тип + `[used]` (I2C-конфиг) |
 | VSWR-порог default | 3 (1=OFF; EEPROM слот 426) |
 | Trip | ~60 мс (≤150 мс), `SWR!`, минимальная мощность, PA bias off |
 | Recovery | ~0,5–1,2 с (до ~1,1 с) |
@@ -964,18 +1016,22 @@ v12-field-YYYYMMDD-<tester>/
 
 ## Приложение C. Известные ограничения и риски, влияющие на вердикт
 
-1. **FreeDV в default-сборке не включён** (`IS_SMALL_BUILD`, `USE_FREEDV` не определён; FreeDV-функций нет). Не проверять и не считать дефектом; A2-гейты вырезаны препроцессором. Opt-in FreeDV-сборка (B4, `--freedv`) — отдельный стенд по docs/FREEDV.md, в приёмку v1.2 не входит.
+1. **FreeDV удалён в B7 (история).** Сборок `--freedv`/`--full` и define `N96K_FREEDV`/`N96K_FULL_BUILD`/`FDV_ARM_MATH` больше нет; в прошивке отсутствуют FreeDV-функции и маркеры 875/2125 Гц — это **норма**, не проверять и не считать дефектом. **Особый случай (история):** EEPROM, сохранённый opt-in FreeDV-сборкой v1.2/B4 (1=FreeDV, 2=RTTY, 3=BPSK), читается иначе — один раз заново выбрать `Select DigiMode` (RTTY/BPSK) или `Load Defaults` (§3.4).
 2. **Аппаратный watchdog не включён** (`hardware/uhsdr_board.c:398-399`, `stm32f4xx_hal_conf.h:69`): при зависании нет авто-перезагрузки; критерий — отсутствие зависаний.
 3. **Числовой dBm-индикатор выключен** принудительно (NIZZZ, `ui_configuration.c:189`); S-метр — в S-единицах.
-4. **Каналы памяти** в этом UI не реализованы (только per-band VFO); тест памяти — NA/ограничение.
-5. **Загрузчик 5.0.4 на железе не испытывался** (собран/линкован): обновлять только при необходимости/DFU/SWD, с бэкапом; 4.1.2 совместим и есть как known-good.
+4. **Каналы памяти** в этом UI не реализованы (только per-band VFO/band memory); тест памяти каналов — NA/ограничение.
+5. **Загрузчик 5.0.4 на железе не испытывался** (собран/линкован): обновлять только при необходимости/DFU/SWD, с бэкапом; в пакете B7 — только known-good 5.0.4, артефакта 4.1.2 в пакете нет (§10.3.2).
 6. **Остаточный риск F1**: ложные trip по КСВ на фронте TX/после Dynamic Tune не закрыты A1 — проверять VSWR-01 и фиксировать условия.
 7. **Периодические пробы в зоне гистерезиса** (A1 F6/R2): ~60 мс с bias ON примерно раз в ~0,5 с — штатно; следить за нагревом/ЭМС.
 8. **Пункт меню `PA Bias`** может кратко (≤1 измерения) вернуть bias при foldback (A1-R4) — драйв при этом минимальный, безопасно.
-9. **CAT FT-817**: SET-команды мощности в этой прошивке нет; внутрибэндовый `SET_FREQ` в TX может применяться (WSJT-X Fake It), смена бэнда/фильтра — нет (P0-5/P1-5).
-10. **Согласованность docs**: docs/BUILD.md §5.1 и RELEASE-NOTES соответствуют коду и протоколу (исправлено коммитом `44b142bc`, см. §0.3); прошивка — USB-хост: флешка вставляется в трансивер, обновление — с удержанием BAND−.
-11. **Сборка не побайтово воспроизводима** (`fwt-…`); для релизного артефакта Build фиксирован (`Nov 26 2026 - 23:58:46`), для своей пересборки — записать фактическую строку.
-12. **CCM заполнена на 96,9 %** — не прошивать сборки с новыми CCM-буферами без пересчёта карты; использовать только проверенные артефакты.
+9. **CAT FT-817**: SET-команды мощности в этой прошивке нет; внутрибэндовый `SET_FREQ` в TX может применяться (WSJT-X Fake It), смена бэнда/фильтра — нет (P0-5/P1-5). B7: невалидные BCD-кадры не применяются и не получают ACK; NOOP (0xFF) и команды без ответа **не получают** повторного ответа предыдущей команды; в DIG-IQ чтение/запись используют один и тот же знаковый offset (§7.1, CAT-11…CAT-13).
+10. **Согласованность docs**: README пакета B7 и docs/BUILD.md §5.1 соответствуют коду и протоколу (прошивка — USB-хост: флешка вставляется в трансивер, обновление — с удержанием BAND−); историческая правка `44b142bc` (§0.3).
+11. **Сборка не побайтово воспроизводима** (`fwt-…`); для артефакта пакета B7 Build фиксирован (`Nov 28 2026 - 17:11:42`), для своей пересборки — записать фактическую строку.
+12. **CCM заполнена на 96,8 %** (63 464/65 536) — не прошивать сборки с новыми CCM-буферами без пересчёта карты; использовать только проверенные артефакты.
+13. **B7: DSP-маска — субпатч** (upstream ec7311b5): гарантируется полный список NR/NOTCH/PEAK и присутствие `DSP OFF` (нулевая/битая маска ремонтируется); полный refactor `UiDriver_UpdateDSPmode` + `03e9fca3` — v1.3.
+14. **B7: шаг 10 МГц** доступен только в transverter-режиме (`XVTR Offs/Mult`=1); в обычном режиме `STEP+` доходит до 1 МГц (upstream ea89ed28). Смена шага не должна влиять на частоту настройки.
+15. **B7: #1675** защита signature касается I2C-EEPROM (на RS-918 — 24xx1025); на плате без serial EEPROM (flash-конфиг) выгоды нет, но регрессий не вносит. После серии сохранений `EEPROM` обязан оставаться `[used]`.
+16. **B7: маркеры DIGI** (RTTY/BPSK) видны только в DIGI-режиме при включённых `Enable DigiModes`; при `Enable DigiModes` = OFF DIGI-режимы недоступны — это настройка, а не дефект.
 
 ## Приложение D. Трассировка «тест → код/документ»
 
@@ -983,17 +1039,20 @@ v12-field-YYYYMMDD-<tester>/
 |---|---|
 | Версия/продукт | `mchf-eclipse/src/uhsdr_version.h:22-33`; `ui_menu.c:719-731` (Firmware), `686-718` (Bootloader) |
 | Загрузчик: экраны, файлы, DFU | `src/bootloader/bootloader_main.c:43-108, 137-212, 295-367`; `command.h:51-57`; `command.c:177-266`; `flash_if.h:46,58`; `useful_manuals/bootloader_doc.md` |
-| Прошивка/бюджет | `release/v1.2/build-summary.json`, `SHA256SUMS.txt`, `RELEASE-NOTES.md`; `docs/BUILD.md` §3 |
+| Прошивка/бюджет | `release/bench-2026-11-27/default/build-summary.json`, `SHA256SUMS.txt`, `README.md`; `docs/BUILD.md` §3 |
+| `.dfu`/hex2dfu | `mchf-eclipse/support/hex2dfu/hex2dfu.py` (Python3), `tools/build.py` (генерация `.dfu`); `_audit/dev/b7-tooling-hex2dfu.md` |
 | VSWR-защита | `drivers/ui/radio_management.c:76-85, 1841-2036, 2043-2128`; `radio_management.h:210-218, 251-253`; `ui_driver.c:7742-7761, 4828-4866`; `ui_menu_structure.c:123`; `ui_menu.c:2625-2639`; `ui_configuration.c:359` |
 | VSWR: A1 | `radio_management.c:1316-1330, 1978-1980, 2029-2035`; `_audit/dev/pa-vswr.md`, `_audit/dev/p-verify3.md` |
 | Порог VSWR в EEPROM | `ui_configuration.h:619` (слот 426); `hardware/uhsdr_board.h:838-843` |
 | Tune/Tune Power | `radio_management.c:209-263`; `ui_menu.c:3957-3972`; `ui_menu_structure.c:483` |
 | Фильтры 300…2900 Гц | `drivers/audio/audio_filter.c:46-85`; `ui_menu_structure.c:423-455` |
-| DSP/NR/notch/peak | `hardware/uhsdr_board.h:904-909`; `drivers/audio/audio_driver.h:519-527`; `ui_driver.c:6342-6389`; A2: `audio_driver.c:1511-1522`, `audio_nr.c:249-254` |
-| Спектр 96 кГц/zoom/водопад | `ui_spectrum.c:254-255, 991-1003`; `ui_menu.c:2222-2245, 2314-2330`; `ui_driver.c:6272-6274` (CW-snap) |
+| DSP/NR/notch/peak | `hardware/uhsdr_board.h:904-909`; `drivers/audio/audio_driver.h:519-532`; `ui_driver.c:6342-6389`; #1749: `audio_driver.c:1454-1462`, `audio_nr.c:260` |
+| DSP-маска (B7) | `audio_driver.h:528-533` (named masks); `ui_configuration.c:255` (EEPROM_DSP_MODE_MASK); `uhsdr_main.c:609-631` (ремонт нулевой/битой маски); `_audit/dev/gap-upstream-safe.md` §3.3 |
+| Шаги 1/10 МГц (B7) | `ui_driver.h:37-64`; `ui_driver.c:147-161` (tune_steps), `2785-2812` (idx_limit = T_STEP_1MHZ_IDX); `_audit/dev/gap-upstream-safe.md` §3.2 |
+| Спектр 96 кГц/zoom/водопад/маркеры | `ui_spectrum.c:254-255, 991-1003`; `ui_menu.c:2222-2245, 2314-2330`; `ui_driver.c:6272-6274` (CW-snap); B7-маркеры: `ui_spectrum.c:259-262, 287-338, 1147-1153` (upstream 80c00c6d) |
 | USB-аудио 96k | `drivers/usb/device/class/composite/usbd_composite_desc.c:421-436`; `basesw/mcHF/Inc/usbd_conf.h:85`; `drivers/usb/app/usbd_desc.c:115-119` |
-| CAT/Hamlib/FT-817 | `drivers/cat/cat_driver.c:60-63, 717-732, 1045-1370`; `ui_menu_structure.c:136-139`; docs/PATCHES.md (P0-5, P1-5) |
-| EEPROM/конфиг | `drivers/ui/ui_configuration.c` (ConfigEntry); `misc/v_eprom/eeprom.h:31-44` (0x08008000, секторы 2–3); `ui_driver.c:5018-5091, 7294-7313` |
+| CAT/Hamlib/FT-817 | `drivers/cat/cat_driver.c:60-63, 717-732, 1025-1180, 1045-1370` (B7: `CatDriver_TranslateOffset`, BCD-валидация, `bc` на команду); `ui_menu_structure.c:85, 136-139`; docs/PATCHES.md (P0-5, P1-5) |
+| EEPROM/конфиг | `drivers/ui/ui_configuration.c` (ConfigEntry); `misc/v_eprom/eeprom.h:31-44` (0x08008000, секторы 2–3); `ui_driver.c:5018-5091, 7294-7313`; B7 #1675: `config_storage.c:150-270`, `serial_eeprom.c:296-340`; `_audit/dev/gap-upstream-safe.md` §3.4 |
 | Кнопки/меню/энкодеры | `ui_driver.c:7475-7495` (таблица действий); `3737-3748, 4030-4033` (ENC2/ENC3 в меню); `ui_menu_structure.c:52-72` |
 | Watchdog | `hardware/uhsdr_board.c:398-399`; `basesw/mcHF/Inc/stm32f4xx_hal_conf.h:69` |
 | Дефолты настроек на старте | `ui_driver.c:5530-5573`; `uhsdr_main.c` (инициализация `ts`) |
@@ -1001,4 +1060,4 @@ v12-field-YYYYMMDD-<tester>/
 
 ---
 
-*Документ подготовлен в рамках этапа B2 (задача task-26). Артефакты и код не изменялись; названия меню/экранов и числовые ожидания сверены по `mchf-eclipse/` (HEAD 15af8d1f, релизная сборка 619e9187) и по `release/v1.2/`.*
+*Документ обновлён в рамках этапа B7.5 (B7: `ce4ee17b`, B7.1/B7.2 `dc0f351e`); артефакты и код не изменялись. Названия меню/экранов и числовые ожидания сверены по `mchf-eclipse/` (HEAD `ce4ee17b`) и по пакету `release/bench-2026-11-27/` (default, GCC 9.3.1). Номера строк кода — ориентир (B7-участки проверены по HEAD; на старых участках возможен сдвиг после удаления FreeDV).*

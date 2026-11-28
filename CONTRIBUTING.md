@@ -2,7 +2,23 @@
 
 This document describes some points about the contribution process for mcHF firmware and bootloader.
 
-The maintainer of this GitHub is DF8OE.
+> **This repository** is RS918 N96K-Pro — a product fork of upstream UHSDR 2.9.48 + Nizar (3V8MN)
+> 96k/12k integer DSP. Product documentation is in `docs/` (mostly Russian: build, tests, safety,
+> patch catalog). Project-specific rules:
+>
+> - **Toolchain: GCC 9.3.1 is mandatory** (xPack 9.3.1-1.3; `tools/build.py` looks for it). Firmware
+>   built with GCC 15.2.1 links and passes tests but **hangs on the real RS-918** after the start-up
+>   screen — such builds must not be published or flashed.
+> - **Build:** `python tools/build.py all` (firmware + bootloader); optional `--opt-level O3`;
+>   artifacts `.bin/.hex/.dfu` (DfuSe, Python3 hex2dfu) + `.elf/.map`. There are **no** `--freedv`/
+>   `--full` options — the only product build is the default one. FreeDV was removed in B7 and must
+>   not be re-introduced (see PLAN-DEV.md).
+> - **Tests:** `python tests/run_all.py` — 1741 checks, 0 failed, 3 known; firmware warnings are
+>   gated against `tests/warnings-baseline.txt` (50, firmware-only 46).
+> - **Branch policy:** development happens on `main`; no parallel feature branches are kept after
+>   merge. See README.md, PLAN-DEV.md, docs/CHECKLIST.md and docs/CHANGELOG.md.
+
+The upstream maintainer of UHSDR is DF8OE; this fork is maintained by the RS918 N96K-Pro project.
 
 The project is licensed under GPLv3 and is being developed within an open community. Maintainer merges pull-requests, fixes critical bugs and manages releases. Participation is appreciated.
 

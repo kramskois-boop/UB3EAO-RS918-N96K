@@ -7,7 +7,8 @@
 **Сборка:** только **GCC 9.3.1** (xPack 9.3.1-1.3). GCC 15.2.1 собирает, но прошивка
 зависает на железе после стартового экрана — запрещён для релизов.
 **Политика git:** работаем **только в `main`**, без параллельных ветвей; коммиты — по темам.
-**Текущий HEAD:** `dc0f351e` (B7 Batch 1+2) + FreeDV removal/docs (в работе).
+**Текущий HEAD:** `ce4ee17b` = B7 Batch 1+2 + полное удаление FreeDV + Python3 `.dfu`;
+документы B7.5 обновлены (без коммитов); пакет bench B7 — за lead.
 
 ## 1. Решения (2026-11-28, утверждено)
 
@@ -26,9 +27,9 @@
 |---|---|---|---|
 | **B7.1** | ✅ | Batch 1: `ea89ed28` шаги 1/10 МГц; `80c00c6d` спектр (маркеры/UB); `ec7311b5` DSP-маска; `9e65dc72`+`fd3a36e6` защита EEPROM signature; CAT-фиксы форка (`f86fd1e` bc/BCD/offset) + `325462c5` BlockAck | GCC9 build, host tests, diff-ревью |
 | **B7.2** | ✅ | Batch 2: `91ebcaff` RTTY uninit; остальные пункты либо уже были (`59219f3f`), закрыты иначе (`04512483`), либо не применимы к Nizar-UI (`03e9fca3`, `d651e279`, FM squelch `f64d4229` — в резерв) | GCC9 build, host tests |
-| **B7.3** | 🔄 | Python3 `hex2dfu`/`intelhex` + генерация `.dfu` в `build.py`; `build-config-check` (disabled-option sweep) | `.dfu` создаётся и валиден; CI-гейт |
-| **B7.4** | 🔄 | Полное удаление FreeDV (код/vendor/флаги/UI/docs), сохранение численных EEPROM enum | default build PASS, host tests, нет `--freedv/--full` |
-| **B7.5** | 🔄 | Документы/планы под новый состав; чек-лист/тест-план; пакет bench (только default) | docs согласованы, SHA пакета |
+| **B7.3** | ✅ | Python3 `hex2dfu`/`intelhex` (upstream 2.12.2, байт-в-байт) + генерация `.dfu` в `build.py`; build-config gate (`tools/check_build_config.py` + baseline, шаг CI) | `.dfu` создаётся, DfuSe/CRC32 валидны; CI-гейт PASS |
+| **B7.4** | ✅ | Полное удаление FreeDV (код/vendor/флаги/UI/docs), сохранение численных EEPROM enum | default build PASS, host tests, нет `--freedv/--full` |
+| **B7.5** | 🔄 | Документы/планы под новый состав — ✅; чек-лист/тест-план — ✅; пакет bench (только default) — финализирует lead | docs согласованы; SHA пакета — после финализации |
 | **B8** | ⏳ | Стенд на железе: H1/H2/H3/H5/H13, EEPROM save/reload (#1675), CAT (BCD/offset/bc), шаги 1/10 МГц, маркеры спектра, DSP-маска | чек-лист PASS/PASS с замечаниями |
 | **v1.3** | ⏳ | По результатам стенда: `n96kp4`, тег, release-пакет default, CI-gated | CI green, release SHA |
 
@@ -49,9 +50,11 @@
 ## 4. Качество и проверки
 
 - Сборка: `python tools/build.py firmware --build-dir build --force` (GCC9) — PASS;
-- Host: `python tests/run_all.py` — PASS (1752 проверки, 3 known на момент B7);
-- Warning-гейт: baseline обновляется после FreeDV removal/CI;
+- Host: `python tests/run_all.py` — PASS (1741 проверка, 0 failed, 3 known);
+- Warning-гейт: 50 = baseline (all-сборка; firmware 46) — обновление baseline не требуется;
 - CI: Docker pinned GCC 9.3.1, host tests + firmware + verify_artifacts;
+- Build-config gate: `tools/check_build_config.py` + `tests/build_config_known_breakage.txt` —
+  6 опций / 17 известных сбоев, шаг в job `docker-build` (B7.3);
 - Пакет: только `default` (+ rollback original Nizar GCC9 + bootloader known-good); SHA256SUMS;
 - Печатные чек-лист/сводка — обновляются под B7.
 
