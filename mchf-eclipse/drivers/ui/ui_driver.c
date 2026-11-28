@@ -2785,7 +2785,10 @@ void UiDriver_ChangeTuningStep(uchar is_up)
 	if((!ts.xvtr_adjust_flag) && (!ts.xverter_mode))
 	{
 		// are we NOT in "transverter adjust" or transverter mode *NOT* on?
-		idx_limit = T_STEP_100KHZ_IDX;
+		// N96K GAP: upstream ea89ed28 (#1819) - T_STEP_100KHZ_IDX made the 1 MHz
+		// and 10 MHz steps unreachable although the enum, the tune_steps table and
+		// the EEPROM range all allow them.  Limit to the last real step instead.
+		idx_limit = T_STEP_1MHZ_IDX;
 	}
 
 	if(is_up)

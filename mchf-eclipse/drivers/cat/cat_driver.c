@@ -177,7 +177,7 @@ static void cat_driver_sync_data( void)
             // the front of the buffer
             while(bufsz)
             {
-                uint8_t c;
+                uint8_t c = 0;
                 cat_buffer_remove(&c);
                 bufsz--;
             }
@@ -815,7 +815,7 @@ bool CatDriver_BlockAck()
 
     while(CatDriver_InterfaceBufferHasData())
     {
-        uint8_t c;
+        uint8_t c = 0;   // N96K GAP: upstream 325462c5 by-catch - was uninitialised if GetData failed
         CatDriver_InterfaceBufferGetData(&c,1);
         if (c == CLONE_CMD_ACK)
         {
@@ -1022,15 +1022,33 @@ bool   CatDriver_CloneInStart()
 }
 
 
+// N96K GAP: fork f86fd1e CAT fix - the offset between the frequency a CAT master
+// names and the dial.  In DIGITAL IQ output mode the master works on the translated
+// frequency; both the read and the write path must use the same rule, otherwise a
+// poll answers with a frequency other than the one just accepted.
+static ulong CatDriver_TranslateOffset(void)
+{
+    if(ts.xlat != 0)
+    {
+        return 0;
+    }
+    return (ts.tx_audio_source == TX_AUDIO_DIG_IQ)? AudioDriver_GetTranslateFreq(): 0;
+}
+
 static void CatDriver_HandleCommands()
 {
-    uint8_t  bc = 0;
+    uint8_t  bc;
     uint8_t  resp[32];
 
     cat_driver_sync_data();
 
     while (CatDriver_InterfaceBufferGetData(ft817.req,5))
     {
+        // N96K GAP: fork f86fd1e CAT fix - a command that answers nothing used to fall
+        // through with the previous reply's length/bytes and replay an old answer as if it
+        // were this command's.  A poller sends bursts, so reset per command.
+        bc = 0;
+
 #ifdef DEBUG_FT817
         int debug_idx;
         for (debug_idx = 0; debug_idx < 5 && ft817.cmd_cntr < FT817_MAX_CMD; debug_idx++ )
@@ -1046,28 +1064,33 @@ static void CatDriver_HandleCommands()
 
 								{
 									ulong f = 0;
-									ulong fdelta;
-
-									if(ts.xlat == 0)
-									{
-										fdelta = (ts.tx_audio_source == TX_AUDIO_DIG_IQ)?AudioDriver_GetTranslateFreq():0;
-										// If we are in DIGITAL IQ Output mode, use real tune frequency frequency instead
-										// translated RX frequency
-									}
-									else
-									{
-										fdelta = 0;
-									}
-
+									ulong fdelta = CatDriver_TranslateOffset();
+									
+									// N96K GAP: fork f86fd1e CAT fix - the four bytes are BCD; a nibble over 9
+									// means the frame is not a frequency (lost sync / dropped byte).  Adding 0x0f
+									// as 15 used to silently tune a bogus QRG and ACK it.
 									int fidx;
 									for (fidx = 0; fidx < 4; fidx++)
 									{
+										uint8_t hi = ft817.req[fidx] >> 4;
+										uint8_t lo = ft817.req[fidx] & 0x0f;
+										if (hi > 9 || lo > 9)
+										{
+											break;
+										}
 										f *= 100;
-										f +=  (ft817.req[fidx] >> 4) * 10 + (ft817.req[fidx] & 0x0f);
+										f +=  (uint32_t)(hi * 10 + lo);
 									}
-									f          *= 10;
+									if (fidx < 4)
+									{
+										break;                          // not a frequency: no tune, no ACK claiming one
+									}
+									f *= 10;
 									if ( ts.dmod_mode == DEMOD_CW ) { f   +=  ts.cw_sidetone_freq; }
-																	  f   -=  fdelta;
+									// N96K GAP: fork f86fd1e - below the translate offset the unsigned
+									// subtraction wrapped to ~4.3 GHz; refuse such a frame instead.
+									if ( f < fdelta ) { break; }
+									f   -=  fdelta;
 
 									uint8_t   tx_band = RadioManagement_GetBand( (f ));
 
@@ -1106,19 +1129,9 @@ static void CatDriver_HandleCommands()
 			case FT817_GET_FREQ:           // 0x03  = 3
 
 							{
-								ulong fdelta = 0;
-
-								if(ts.xlat == 0)
-								{
-									fdelta = (ts.tx_audio_source == TX_AUDIO_DIG_IQ)?AudioDriver_GetTranslateFreq():0;
-									// If we are in DIGITAL IQ Output mode, send real tune frequency frequency instead
-									// translated RX frequency
-								}
-							/*	else
-								{
-									fdelta = 0;
-								}*/
-
+								// N96K GAP: fork f86fd1e - one helper for the read and the write path.
+								ulong fdelta = CatDriver_TranslateOffset();
+								
 								ulong f = (df.tune_new + fdelta  + 5);
 								if ( ts.dmod_mode == DEMOD_CW ) { f    -= ts.cw_sidetone_freq; }
 								f /= (10);

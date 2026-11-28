@@ -160,14 +160,24 @@ uint16_t ConfigStorage_WriteVariable(uint16_t addr, uint16_t value)
     }
     else if ( ts.configstore_in_use == CONFIGSTORE_IN_USE_RAMCACHE )
     {
-        uint8_t lowbyte;
-        uint8_t highbyte;
+        // N96K GAP: upstream 9e65dc72 (#1675) - variable 0 is the EEPROM signature and
+        // must never be written from the RAM cache.  Upstream found it corrupted "at random"
+        // during a save; refuse it here as the first line of defence.
+        if ( addr == 0 )
+        {
+            status = HAL_ERROR;
+        }
+        else
+        {
+            uint8_t lowbyte;
+            uint8_t highbyte;
 
-        lowbyte  = (uint8_t) ((0x00FF)&value);
-        highbyte = (uint8_t) ((0x00FF)&(value >> 8));
-        config_ramcache [addr*2  ] = highbyte;
-        config_ramcache [addr*2+1] = lowbyte;
-        status = HAL_OK;
+            lowbyte  = (uint8_t) ((0x00FF)&value);
+            highbyte = (uint8_t) ((0x00FF)&(value >> 8));
+            config_ramcache [addr*2  ] = highbyte;
+            config_ramcache [addr*2+1] = lowbyte;
+            status = HAL_OK;
+        }
     }
     return status;
 }
@@ -236,7 +246,9 @@ void ConfigStorage_CopySerial2RAMCache()
 
 uint16_t ConfigStorage_CopyRAMCache2Serial()
 {
-    uint16_t retval = SerialEEPROM_24Cxx_WriteBulk(0, config_ramcache, MAX_VAR_ADDR*2+2, ts.ser_eeprom_type);
+    // N96K GAP: upstream fd3a36e6 (#1675) - start behind the signature, which we must
+    // not overwrite (bytes 0/1 hold the serial EEPROM type and the "in use" state).
+    uint16_t retval = SerialEEPROM_24Cxx_WriteBulk(2, config_ramcache+2, MAX_VAR_ADDR*2, ts.ser_eeprom_type);
     if (retval == HAL_OK)
     {
         ts.configstore_in_use = CONFIGSTORE_IN_USE_I2C;

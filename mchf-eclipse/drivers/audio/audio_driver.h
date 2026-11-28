@@ -525,6 +525,11 @@ enum	{
 #define DSP_SWITCH_BASS				98
 #define DSP_SWITCH_TREBLE			99
 #define DSP_SWITCH_MAX				6 // bass & treble not used here
+// N96K GAP: upstream ec7311b5 - named masks for the user selectable DSP list, so
+// a zero/corrupt EEPROM mask can be repaired to the full list (see mchfMain).
+#define DSP_SWITCH_MODEMASK_ENABLE_MASK             ((1<<DSP_SWITCH_MAX)-1)
+#define DSP_SWITCH_MODEMASK_ENABLE_DEFAULT          ((1<<DSP_SWITCH_MAX)-1)
+#define DSP_SWITCH_MODEMASK_ENABLE_DSPOFF           (1<<DSP_SWITCH_OFF)
 //
 #define	AUDIO_DELAY_BUFSIZE		(BUFF_LEN/2)*5	// 320=(128/2)*5  Size of AGC delaying audio buffer - Must be a multiple of BUFF_LEN/2.
 // This is divided by the decimation rate so that the time delay is constant.

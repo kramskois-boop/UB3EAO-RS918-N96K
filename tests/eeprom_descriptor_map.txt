@@ -10,7 +10,6 @@
 # Regenerate only for an intentional, reviewed map change:
 #   python3 tests/check_eeprom.py --update-golden
 
-0	EEPROM_ZERO_LOC	ConfigEntry_UInt16	&dummy_value16
 4	EEPROM_FREQ_STEP	ConfigEntry_UInt32_16	&df.selected_idx
 5	EEPROM_TX_AUDIO_SRC	ConfigEntry_UInt8	&ts.tx_audio_source
 6	EEPROM_TCXO_STATE	ConfigEntry_UInt8	&df.temp_enabled

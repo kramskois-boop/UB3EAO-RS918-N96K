@@ -47,11 +47,11 @@ static uint16_t dummy_val16; // we need this to be able to read config values wi
 // It is also important to use the matching typeId otherwise data will not be (re)store in a number of cases
 // Some configuration values are currently not in this structure since saving them is more complex. See LoadEeprom/SaveEeprom functions.
 
-static uint16_t dummy_value16;
-
 const ConfigEntryDescriptor ConfigEntryInfo[] =
 {
-    { ConfigEntry_UInt16  , EEPROM_ZERO_LOC               ,&dummy_value16,0,0,0xffff},
+    // N96K GAP: upstream fd3a36e6 (#1675) - EEPROM_ZERO_LOC holds the signature and is
+    // handled by the serial EEPROM layer, never by the generic ConfigEntry table.
+ // { ConfigEntry_UInt16  , EEPROM_ZERO_LOC               ,&dummy_value16,0,0,0xffff},
  // { ConfigEntry_UInt16  , EEPROM_FLAGS2                 ,&ts.flags2, 0, 0, 0xff },    // double
     { ConfigEntry_UInt8   , EEPROM_SPEC_SCOPE_SPEED       ,&ts.scope_speed,SPECTRUM_SCOPE_SPEED_DEFAULT,SPECTRUM_SCOPE_SPEED_MIN,SPECTRUM_SCOPE_SPEED_MAX},
     { ConfigEntry_UInt32_16, EEPROM_FREQ_STEP             ,&df.selected_idx,3,0,T_STEP_MAX_STEPS-2},
@@ -255,7 +255,7 @@ const ConfigEntryDescriptor ConfigEntryInfo[] =
 	{ ConfigEntry_Int32   , EEPROM_TScal4_High          ,  &mchf_touchscreen.cal[4], 74886,-2147483648,2147483647},
 	{ ConfigEntry_Int32   , EEPROM_TScal5_High          ,  &mchf_touchscreen.cal[5], -1630326,-2147483648,2147483647},
 	{ ConfigEntry_UInt16  , EEPROM_NUMBER_OF_ENTRIES    ,  &dummy_val16,EEPROM_FIRST_UNUSED,EEPROM_FIRST_UNUSED,EEPROM_FIRST_UNUSED},
-	{ ConfigEntry_UInt16  , EEPROM_DSP_MODE_MASK        ,  &ts.dsp_mode_mask,(1<<DSP_SWITCH_MAX)-1,1,(1<<DSP_SWITCH_MAX)-1},
+	{ ConfigEntry_UInt16  , EEPROM_DSP_MODE_MASK        ,  &ts.dsp_mode_mask,DSP_SWITCH_MODEMASK_ENABLE_DEFAULT,DSP_SWITCH_MODEMASK_ENABLE_DSPOFF,DSP_SWITCH_MODEMASK_ENABLE_MASK},   // N96K GAP: upstream ec7311b5
     { ConfigEntry_UInt8   , EEPROM_ENABLE_PTT_RTS       ,  &ts.enable_ptt_rts,0,0,1},
 	{ ConfigEntry_Int32_16, EEPROM_CW_DECODER_THRESH    ,  &cw_decoder_config.thresh,CW_DECODER_THRESH_DEFAULT,CW_DECODER_THRESH_MIN,CW_DECODER_THRESH_MAX},
 	{ ConfigEntry_Int32_16, EEPROM_CW_DECODER_BLOCKSIZE ,  &cw_decoder_config.blocksize,CW_DECODER_BLOCKSIZE_DEFAULT,CW_DECODER_BLOCKSIZE_MIN,CW_DECODER_BLOCKSIZE_MAX},

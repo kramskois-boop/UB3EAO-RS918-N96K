@@ -259,7 +259,7 @@ static void UiSpectrum_UpdateSpectrumPixelParameters()
 
     if (ts.iq_freq_mode != old_iq_freq_mode  || force_update)
     {
-        old_iq_freq_mode = ts.dmod_mode;
+        old_iq_freq_mode = ts.iq_freq_mode;   // N96K GAP: upstream 80c00c6d - was ts.dmod_mode
         force_update     = true;
 
         if(!sd.magnify)     //magnify mode off
@@ -319,7 +319,7 @@ static void UiSpectrum_UpdateSpectrumPixelParameters()
 													sd.marker_num  = 1;
 							}
 
-							for (uint16_t idx; idx < sd.marker_num; idx++)
+							for (uint16_t idx = 0; idx < sd.marker_num; idx++)   // N96K GAP: upstream 80c00c6d - idx was uninitialised
 							{
 								mode_marker_offset[idx] = (ts.digi_lsb?-1.0:1.0)*(mode_marker[idx] / sd.hz_per_pixel  );
 							}
@@ -331,7 +331,7 @@ static void UiSpectrum_UpdateSpectrumPixelParameters()
         }
 
 
-        for (uint16_t idx; idx < sd.marker_num; idx++)
+        for (uint16_t idx = 0; idx < sd.marker_num; idx++)   // N96K GAP: upstream 80c00c6d - idx was uninitialised
         {
             sd.marker_offset[idx] = tx_vfo_offset     + mode_marker_offset[idx];
             sd.marker_pos   [idx] = sd.rx_carrier_pos +   sd.marker_offset[idx];
@@ -345,6 +345,9 @@ static void UiSpectrum_UpdateSpectrumPixelParameters()
         sd.line_offset = mode_marker_offset[0];
     }
 
+    // N96K GAP: upstream 80c00c6d - clear the one-shot force flag, otherwise every
+    // call re-renders all markers (and used to re-enter this function's updates).
+    force_update = false;
 }
 
 #ifdef USE_PREDEFINED_WINDOW_DATA
@@ -1147,7 +1150,7 @@ static void UiSpectrum_DrawWaterfall()
     	sd.wfall_line++;        // bump to the next line in the circular buffer for next go-around
     }
 
-    uint16_t lptr = sd.wfall_line;      // get current line of "bottom" of waterfall in circular buffer
+    uint32_t lptr = sd.wfall_line;      // get current line of "bottom" of waterfall in circular buffer  // N96K GAP: upstream 80c00c6d - wfall_line is 32 bit
 
     sd.wfall_line_update++;                                 // update waterfall line count
     sd.wfall_line_update %= ts.waterfall.vert_step_size;    // clip it to number of lines per iteration

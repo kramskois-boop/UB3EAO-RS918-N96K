@@ -301,20 +301,23 @@ uint16_t SerialEEPROM_24Cxx_WriteBulk(uint32_t Addr, const uint8_t *buffer, uint
 {
     uint16_t retVal = 0;
     if (Mem_Type < SERIAL_EEPROM_DESC_NUM) {
-        uint32_t page, count;
-        count = 0;
-
-        page =SerialEEPROM_eepromTypeDescs[Mem_Type].pagesize;
+        uint32_t count = 0;
+        const uint32_t page = SerialEEPROM_eepromTypeDescs[Mem_Type].pagesize;
 
         while(retVal == 0 && count < length)
         {
             SerialEEPROM_24Cxx_StartTransfer_Prep(Addr + count, Mem_Type,&serialEeprom_desc);
-            if (length - count < page)
+
+            // N96K GAP: upstream fd3a36e6 (#1675) - a bulk write may start on an unaligned
+            // address (e.g. byte 2 behind the signature); keep each transfer inside one
+            // EEPROM page instead of assuming page-aligned starts.
+            uint32_t transfer_size = page - ((Addr + count) % page);
+            if (length - count < transfer_size)
             {
-                page = length - count;
+                transfer_size = length - count;
             }
-            retVal = MCHF_I2C_WriteBlock(SERIALEEPROM_I2C,serialEeprom_desc.devaddr,serialEeprom_desc.addr,serialEeprom_desc.addr_size,&buffer[count],page);
-            count+=page;
+            retVal = MCHF_I2C_WriteBlock(SERIALEEPROM_I2C,serialEeprom_desc.devaddr,serialEeprom_desc.addr,serialEeprom_desc.addr_size,&buffer[count],transfer_size);
+            count+=transfer_size;
             if (retVal)
             {
                 break;

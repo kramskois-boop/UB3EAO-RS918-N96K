@@ -636,7 +636,7 @@ void RttyDecoder_ProcessSample(float32_t sample)
 		// reading 7 more bits
 		if (rttyDecoderData.byteResultp < 8)
 		{
-			bool bitResult;
+			bool bitResult = false;   // N96K GAP: upstream 91ebcaff - RttyDecoder_getBitDPLL may leave it untouched
 			if (RttyDecoder_getBitDPLL(sample, &bitResult))
 			{
 				switch (rttyDecoderData.byteResultp)
@@ -863,12 +863,16 @@ int16_t Rtty_Modulator_GenSample()
 			while (DigiModes_TxBufferHasData() && bitsFilled == false)
 			{
 				uint8_t  current_ascii;
-				DigiModes_TxBufferRemove(&current_ascii);
-				uint8_t  current_baudot = Ascii2Baudot[ current_ascii & 0x7f ];
-				if (current_baudot > 0)
-				{ // we have valid baudot code
-					Rtty_Modulator_Code2Bits( current_baudot );
-					bitsFilled = true;
+				// N96K GAP: upstream 91ebcaff - only use the byte when the remove succeeded;
+				// otherwise current_ascii was uninitialised and indexed Ascii2Baudot out of range.
+				if (DigiModes_TxBufferRemove(&current_ascii))
+				{
+					uint8_t  current_baudot = Ascii2Baudot[ current_ascii & 0x7f ];
+					if (current_baudot > 0)
+					{ // we have valid baudot code
+						Rtty_Modulator_Code2Bits( current_baudot );
+						bitsFilled = true;
+					}
 				}
 			}
 
