@@ -27,8 +27,10 @@ Eclipse/upstream-диффы); `basesw` vendor F4 обязателен, F7/H7 (57
 - удалены мёртвые `drivers/diag/{Trace.c,Trace.h,trace_impl.c}` и `i_tx_filter_wide_old.h`;
 - удалены tracked-файлы `.settings/` (Eclipse) + `.settings/` в `.gitignore`;
 - `.gitignore`: `*.dfu`, `.settings/`; `ISSUE_TEMPLATE.md` → `.github/`;
-- `.git` ужат: 265 → 201,8 МБ (удалены устаревшие remote-refs, gc);
-- build-артефакты не попадают в git; `release/` ignored.
+- `.git` ужат: 265 → 84,1 МБ (удалены устаревшие upstream remote-refs/теги после git gc);
+- build-артефакты не попадают в git; `release/` ignored;
+- рабочая папка: удалены `_tmp` (433 МБ), `_audit/venv` (450 МБ), старые build-* (2,7 ГБ);
+- upstream-история 2.10–2.12 сохранена во внешнем bundle `_backup/uhsdr-upstream-all-2026-11-28.bundle` (200 МБ), восстанавливается при необходимости.
 
 ## 3. P2 (после B8, не ломая сборку)
 
