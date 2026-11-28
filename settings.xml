@@ -15,7 +15,6 @@
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Class/MTP/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Core/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/hardware</includepath>
-<includepath workspace_path="true">/mchf-eclipse/drivers/freedv</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/audio</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/oscillator</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/</includepath>
@@ -52,7 +51,6 @@
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Class/MTP/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Core/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/hardware</includepath>
-<includepath workspace_path="true">/mchf-eclipse/drivers/freedv</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/audio</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/oscillator</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/</includepath>
@@ -89,7 +87,6 @@
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Class/MTP/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/basesw/mcHF/Middlewares/ST/STM32_USB_Host_Library/Core/Inc</includepath>
 <includepath workspace_path="true">/mchf-eclipse/hardware</includepath>
-<includepath workspace_path="true">/mchf-eclipse/drivers/freedv</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/audio</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/oscillator</includepath>
 <includepath workspace_path="true">/mchf-eclipse/drivers/ui/</includepath>

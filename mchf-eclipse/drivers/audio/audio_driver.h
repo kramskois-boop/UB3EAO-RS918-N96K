@@ -620,7 +620,6 @@ void AudioDriver_Rx_Manual_IQ_Correction (    float32_t * const  i_sour,
 											  const   uint16_t   paire,
 											  const   uint16_t   blockSize );
 
-bool AudioDriver_RxProcessorDigital(AudioSample_t * const src, float32_t * const dst, const uint16_t blockSize);
 void AudioDriver_SpectrumNoZoomProcessSamples( float32_t * const i_sourc, float32_t * const q_sourc, const uint16_t blockSize);
 void AudioDriver_SpectrumZoomProcessSamples  ( const uint16_t blockSize);
 

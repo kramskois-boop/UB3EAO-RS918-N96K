@@ -15,11 +15,6 @@
 #include "arm_const_structs.h"
 #include "filters.h"
 
-// we cannot use a shared buffer structure with FreeDV,
-// because we need to filter with convolution and simultaneously
-// use FreeDV buffers, if we switch on digital voice mode FreeDV
-// user code
-
 #ifdef USE_CONVOLUTION
 __IO int32_t Sample_in_head = 0;
 __IO int32_t Sample_in_tail = 0;
@@ -550,15 +545,6 @@ void AudioDriver_RxProcessorConvolution(AudioSample_t * const src, AudioSample_t
 
         //  Demodulation, optimized using fast ARM math functions as much as possible
 
-        bool dvmode_signal = false;
-
-#ifdef USE_FREEDV
-        if (ts.dvmode == true && ts.digital_mode == DigitalMode_FreeDV)
-        {
-            dvmode_signal = AudioDriver_RxProcessorDigital(src, adb.a_buffer[1], blockSize);
-        }
-#endif
-
 	// Convolution Filtering DD4WH 2018_08_18
 
 	//      1. decimation
@@ -578,7 +564,6 @@ void AudioDriver_RxProcessorConvolution(AudioSample_t * const src, AudioSample_t
 	//		15. account for 128 output samples
 //
 
-        if (dvmode_signal == false)
         {
         	//
         	if(cbs.DF != 1)
@@ -606,7 +591,6 @@ void AudioDriver_RxProcessorConvolution(AudioSample_t * const src, AudioSample_t
 
                 for (int k = 0; k < blockSizeDecim; k++) //transfer our noisy audio to our NR-input buffer
                 {
-                	// use new buffers for I & Q, because we cannot use FreeDV buffers
                 	cob.i_buffer_convolution[Sample_fill_in_pt][trans_count_in] = adb.i_buffer[k];
                 	cob.q_buffer_convolution[Sample_fill_in_pt][trans_count_in] = adb.q_buffer[k];
 
@@ -632,7 +616,7 @@ void AudioDriver_RxProcessorConvolution(AudioSample_t * const src, AudioSample_t
 
                 //**********************************************************************************
                 //don't worry!  in the mean time the noise reduction routine is (hopefully) doing it's job within ui
-                //as soon as "fdv_audio_has_data" we can start harvesting the output
+                //as soon as convolution output data is available we can start harvesting the output
                 //**********************************************************************************
 
                 if (out_buffer == NULL && SAMPLE_out_has_data() > 1)
@@ -790,10 +774,9 @@ void AudioDriver_RxProcessorConvolution(AudioSample_t * const src, AudioSample_t
 
                 if (ts.nb_setting > 0 || (dsp_active & DSP_NR_ENABLE)) //start of new nb or new noise reduction
                 {
-                    // NR_in and _out buffers are using the same physical space than the freedv_iq_buffer in a
-                    // shared MultiModeBuffer union.
+                    // NR_in and _out buffers use the same physical space (MultiModeBuffer union, mmb).
                     // for NR reduction we use a maximum of 256 real samples
-                    // so we use the freedv_iq buffers in a way, that we use the first half of each array for the input
+                    // so we use the NR buffers in a way, that we use the first half of each array for the input
                     // and the second half for the output
                     // .real and .imag are loosing there meaning here as they represent consecutive real samples
 

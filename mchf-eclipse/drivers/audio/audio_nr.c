@@ -14,7 +14,6 @@
 #include "profiling.h"
 
 #include <string.h>             // N96K A2: memset() in AudioNr_Prepare()
-#include "radio_management.h"   // N96K A2: DigitalMode_FreeDV for the NR/FreeDV buffer-sharing guard
 
 //#define debug_alternate_NR
 
@@ -31,8 +30,12 @@ __IO int32_t  NR_out_tail = 0;
 NR_Buffer*   NR_in_buffers [ NR_BUFFER_FIFO_SIZE ];
 NR_Buffer*   NR_out_buffers[ NR_BUFFER_FIFO_SIZE ];
 
+// definition of the NR exchange buffer pool (declared in audio_nr.h).  It lives in the CCM
+// RAM like the other DSP working buffers.
+MultiModeBuffer_t __MCHF_SPECIALMEM mmb;
+
 // N96K A2 (upstream df9ef3f9): these used to be function-local statics inside alternateNR_handle().
-// They are at file scope now so that AudioNr_Prepare() can reset them when FreeDV is left.
+// They are at file scope now so that AudioNr_Prepare() can reset them on a pipeline restart.
 static uint16_t  NR_current_buffer_idx = 0;
 static bool      NR_was_here           = false;
 
@@ -249,11 +252,11 @@ int32_t NR_out_has_room()
 
 //**************************************************************************************************************
 
-// N96K A2: backport of upstream df9ef3f9 (#1749) "AudioNr fix for silence after using FreeDV and NR".
-// NR and FreeDV use the same MultiModeBuffer union (mmb). After using FreeDV the NR buffers may still
-// contain FreeDV residue (values which are not valid audio and can even be NaN for the following IIR
-// filters). Reset the NR processing state and clear the shared buffers when leaving FreeDV, so the
-// first NR blocks after the switch are processed from silence instead of FreeDV data.
+// N96K A2: backport of upstream df9ef3f9 (#1749) "AudioNr fix for silence after using a digital mode and NR".
+// The NR exchange buffers (mmb) and the NR processing state can still hold data from the previous
+// processing session when the pipeline is restarted (this was originally needed because a digital
+// voice codec shared the same RAM area). Reset the state and clear the buffers so the first NR blocks
+// after the switch are processed from silence instead of stale data.
 void AudioNr_Prepare(void)
 {
     // N96K B3: order matters - raise the restart request first so that the audio ISR/PendSV stop
@@ -308,16 +311,6 @@ void alternateNR_handle()
         return;
     }
 
-#ifdef USE_FREEDV
-    // N96K A2 (upstream 27945d8b): NR and FreeDV use the same MultiModeBuffer union (mmb); while
-    // FreeDV is active the NR algorithm must not run, otherwise it overwrites the FreeDV IQ buffer
-    // and processes FreeDV residue as audio.
-    if ( ts.dmod_mode == DEMOD_DIGI && ts.digital_mode == DigitalMode_FreeDV )
-    {
-        return;
-    }
-#endif
-
     if (NR_was_here == false)
     {
         NR_was_here           = true;
@@ -336,9 +329,8 @@ void alternateNR_handle()
 
         // inside here do all the necessary noise reduction stuff!!!!!
         // here are the current input samples:  input_buf->samples
-        // NR_output samples have to be placed here: fdv_iq_buff[NR_current_buffer_idx].samples
+        // NR_output samples have to be placed here: mmb.nr_audio_buff[NR_current_buffer_idx].samples
         // but starting at an offset of NR_FFT_SIZE_128 as we are using the same buffer for in and out
-        // here is the only place where we are referring to fdv_iq... as this is the name of the used freedv buffer
 
         //profileTimedEventStart(ProfileTP8);
 

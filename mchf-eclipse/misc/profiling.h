@@ -26,8 +26,6 @@ typedef enum {
     ProfileTP7,
     ProfileTP8,
     ProfileTP9,
-    ProfileFreeDV,
-    FreeDVTXUnderrun,
     EventProfileMax
 } ProfiledEventNames;
 

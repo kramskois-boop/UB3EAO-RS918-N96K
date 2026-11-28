@@ -1,7 +1,6 @@
 SUBDIRS := \
 . \
 hardware \
-drivers/freedv \
 drivers/audio \
 drivers/ui/oscillator \
 drivers/ui/ \

@@ -312,9 +312,9 @@ int Bootloader_Main()
     /* initialization */
     BSP_Init();
 
-    // N96K P2: upstream 5.0.4 dropped the SBLA/SBLS signatures in SRAM2, but the 2.9.48 based
-    // product firmware still evaluates SRAM2_BASE+5 (drivers/audio/freedv_uhsdr.c), so keep the
-    // 4.1.2 behaviour here.  Plain builds are not affected (SBLA/SBLS are not defined).
+    // N96K P2: upstream 5.0.4 dropped the SBLA/SBLS signatures in SRAM2; the 2.9.48 based product
+    // firmware historically evaluated SRAM2_BASE+5, so keep the 4.1.2 bootloader behaviour here.
+    // Plain builds are not affected (SBLA/SBLS are not defined).
 #ifdef SBLA
     *(uint32_t*)(SRAM2_BASE+5) = 0x29;    // signature for DF8OE development features
 #endif

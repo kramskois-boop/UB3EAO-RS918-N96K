@@ -176,9 +176,10 @@ typedef enum {
 typedef enum
 {
     DigitalMode_None = 0,
-#ifdef USE_FREEDV
-    DigitalMode_FreeDV,
-#endif
+    // reserved (FreeDV removed): the former opt-in FreeDV build inserted DigitalMode_FreeDV here
+    // (shifting RTTY to 2 and BPSK to 3).  This default/product configuration never defined
+    // USE_FREEDV, so the values below are unchanged (0 = none, 1 = RTTY, 2 = BPSK) and the
+    // digital mode stored in EEPROM (EEPROM_DIGI_MODE_CONF / ts.digital_mode) keeps its meaning.
     DigitalMode_RTTY,
     DigitalMode_BPSK,
     DigitalMode_Num_Modes

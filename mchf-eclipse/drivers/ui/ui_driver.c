@@ -33,9 +33,6 @@
 // LCD
 #include "ui_lcd_hy28.h"
 #include "ui_spectrum.h"
-
-#include "freedv_uhsdr.h"
-
 // Encoders
 #include "ui_rotary.h"
 
@@ -1396,9 +1393,6 @@ void  UiDriver_ModeSpecificDisplayClear ( uint8_t  dmod_mode,  uint8_t  digital_
 						{
 							switch(digital_mode)
 							{
-#ifdef USE_FREEDV
-								case DigitalMode_FreeDV:  FreeDv_DisplayClear();	break;
-	#endif
 								case DigitalMode_RTTY:
 								case DigitalMode_BPSK:
 														UiDriver_TextMsgClear();
@@ -1438,11 +1432,6 @@ void  UiDriver_ModeSpecificDisplayPrepare( uint8_t  dmod_mode, uint8_t  digital_
 						{
 							switch(digital_mode)
 							{
-#ifdef USE_FREEDV
-								case DigitalMode_FreeDV:
-														FreeDv_DisplayPrepare();
-														break;
-#endif
 								case DigitalMode_RTTY:
 								case DigitalMode_BPSK:
 													UiDriver_TextMsgClear();
@@ -3328,7 +3317,7 @@ void  UiDriver_SetDemodMode( uint8_t  new_mode )
 #if 0
 	static encoder_mode_store_t demod_modes[] =
 	{
-			{ ENC_ONE_MODE_AUDIO_GAIN, ENC_TWO_MODE_RF_GAIN   , ENC_THREE_MODE_RIT }, // USB, LSB,(S)AM,FM,FreeDV
+			{ ENC_ONE_MODE_AUDIO_GAIN, ENC_TWO_MODE_RF_GAIN   , ENC_THREE_MODE_RIT }, // USB, LSB,(S)AM,FM,DIGI
 			{ ENC_ONE_MODE_ST_GAIN   ,                      -1, ENC_THREE_MODE_CW_SPEED }, // CW
 			{ ENC_ONE_MODE_RTTY_SPEED, ENC_TWO_MODE_RTTY_SHIFT, -1 }, // RTTY
 	};
@@ -4720,7 +4709,6 @@ static void UiDriver_DisplayModulationType()  /// masqu� pour ne pas afficher 
 		UiLcdHy28_DrawStraightLineDouble(ts.Layout->DIGMODE.x,ts.Layout->DIGMODE.y+12,ts.Layout->DIGMODE.w,LCD_DIR_HORIZONTAL,bgclr);
 		UiLcdHy28_DrawStraightLine(ts.Layout->DIGMODE.x,ts.Layout->DIGMODE.y+14,ts.Layout->DIGMODE.w,LCD_DIR_HORIZONTAL,Blue);
 	}
-	//fdv_clear_display();
 }
  */
 
@@ -6894,7 +6882,7 @@ void UiAction_ChangeDigitalMode()
 	incr_wrap_uint8(&ts.digital_mode,0,DigitalMode_Num_Modes-1);
 
 	// We limit the reachable modes to the ones truly available
-	// which is FreeDV1, RTTY, BPSK for now
+	// which is RTTY, BPSK for now
 
 	UiDriver_ToggleDigitalMode();
 
@@ -7637,7 +7625,7 @@ extern USBH_HandleTypeDef hUsbHostHS;
  * is interrupted by all other interrupts with a higher priority.
  *
  * Please note: Do not call any UI related functions here, essentially we should only include high prio
- * tasks such as longer running audio processing (e.g. FreeDV or the NR processing) which should be executed
+ * tasks such as longer running audio processing (e.g. the NR processing) which should be executed
  * with as low latency as possible but take too long for being included in the audio interrupt handler itself
  * Also relevant: If this handler function does take too long, the UI handling including display updates
  * will feel sluggish or will not work at all since all processing time is spend here then and
@@ -7652,12 +7640,6 @@ void UiDriver_TaskHandler_HighPrioTasks()
 {
     // READ THE LENGTHY COMMENT ABOVE BEFORE CHANGING ANYTHING BELOW!!!
     // YES, READ IT! Thank you!
-#ifdef USE_FREEDV
-    if (ts.dmod_mode == DEMOD_DIGI && ts.digital_mode == DigitalMode_FreeDV)
-    {
-        FreeDv_HandleFreeDv();
-    }
-#endif // USE_FREEDV
 
 #ifdef USE_ALTERNATE_NR
 
@@ -7802,12 +7784,6 @@ void  UiDriver_TaskHandler_MainTasks()   /// NIZZZZZZZ   tache principale
 									if (ts.enable_display_on_screen)  UiDriver_HandleSMeter ();
 								}
 								else UiDriver_HandleTXMeters();
-#ifdef USE_FREEDV
-								if ( ts.dmod_mode == DEMOD_DIGI && ts.digital_mode == DigitalMode_FreeDV )
-								{
-									FreeDv_DisplayUpdate();
-								}
-#endif // USE_FREEDV
 
 							}
 							break;

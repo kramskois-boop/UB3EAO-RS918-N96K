@@ -328,10 +328,6 @@ const LcdLayout LcdLayouts[LcdLayoutsCount]=
 				.TextMsg_buffer_max    = 44,
 				.TextMsg_font          = 4,
 
-				.FREEDV_SNR            = { 5, 116},
-				.FREEDV_BER            = { 5, 104},
-				.FREEDV_FONT           = 4,
-
 				.SM_IND                = {.x=R320240_SM_IND_X,.y=R320240_SM_IND_Y,.h=R320240_SM_IND_H,.w=R320240_SM_IND_W},
 				.PWR_IND               = {.x = 0 +279, .y = 193 -129 -1 -1},  // .x = 4, .y = 193 + 35 NIZZZ pour affichage voltage de la tension
 
@@ -396,12 +392,6 @@ const LcdLayout LcdLayouts[LcdLayoutsCount]=
 				.TextMsgLine         = { 0, 290 },
 				.TextMsg_buffer_max  = 50,
 				.TextMsg_font        = 0,
-
-				//.FREEDV_SNR         = { 280, 28},
-				//.FREEDV_BER         = {380, 28},
-				.FREEDV_SNR           = {410,288},
-				.FREEDV_BER           = {410,297},
-				.FREEDV_FONT          = 4,
 
 				.SM_IND={.x = R480320_SM_IND_X, .y = R480320_SM_IND_Y, .h = R480320_SM_IND_H, .w = R480320_SM_IND_W},
 				.PWR_IND={ .x = 420  , .y = 307  },

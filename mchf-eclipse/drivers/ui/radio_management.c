@@ -25,7 +25,6 @@
 
 #include "uhsdr_hw_i2c.h"
 
-#include "freedv_uhsdr.h"
 // SI570 control
 #include "osc_interface.h"
 #include "codec.h"
@@ -42,8 +41,6 @@
 #include "config_storage.h"
 
 #include "cw_gen.h"
-#include "freedv_api.h"
-#include "codec2_fdmdv.h"
 
 #include "cw_decoder.h"
 
@@ -128,9 +125,6 @@ const BandInfo bandInfo[] =
 const digital_mode_desc_t digimodes[DigitalMode_Num_Modes] =
 {
     { "DIGITAL" , true },
-#ifdef USE_FREEDV
-    { "FreeDV"  , true },
-#endif
     { "RTTY"    , true },
     { "BPSK"    , true },
 };
@@ -297,12 +291,6 @@ static bool RadioManagement_IsTxAtZeroIF(uint8_t dmod_mode, uint8_t digital_mode
                 dmod_mode == DEMOD_CW ||
                 (dmod_mode == DEMOD_DIGI &&
                     (
-#ifdef USE_FREEDV
-                            digital_mode == DigitalMode_FreeDV
-#else
-                            false
-#endif
-                            ||
                             digital_mode == DigitalMode_BPSK
                     )
                 )
@@ -322,7 +310,7 @@ uint32_t RadioManagement_Dial2TuneFrequency(const uint32_t dial_freq, uint8_t tx
 
     // Offset dial frequency if the RX/TX frequency translation is active and we are not transmitting in mode which
     // does not use frequency translation, this permits to use the generated I or Q channel as audio sidetone
-    // that is right now RTTY, FreeDV, CW, BPSK
+    // that is right now RTTY, CW, BPSK
     if(txrx_mode != TRX_MODE_TX || RadioManagement_IsTxAtZeroIF(ts.dmod_mode, ts.digital_mode) == false)
     {
         tune_freq += AudioDriver_GetTranslateFreq();
@@ -1706,7 +1694,7 @@ bool RadioManagement_IsApplicableDemodMode( uint32_t  demod_mode )
 		case DEMOD_DIGI:retval = (ts.demod_mode_disable & DEMOD_DIGI_DISABLE) == 0;      // is DIGI enabled?
 						if((ts.lsb_usb_auto_select) && retval == true)       // is auto-select LSB/USB mode enabled AND mode-skip NOT enabled?
 						{
-							// TODO: this is only true for FreeDV, but since we have only FreeDV...
+							// sideband auto-select for the digital modes
 							ts.digi_lsb = RadioManagement_SSB_AutoSideBand(df.tune_new ) == DEMOD_LSB;
 							// is this a voice mode, subject to "auto" LSB/USB select?
 						}

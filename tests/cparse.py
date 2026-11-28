@@ -140,8 +140,9 @@ def apply_preprocessor(text, defines=None, defined_names=None):
             elif directive == "ifdef":
                 if defined_names is None:
                     # both known and unknown macros are assumed enabled: the
-                    # firmware build defines its feature switches (USE_FREEDV,
-                    # ...), so the guarded table is the one that gets compiled
+                    # firmware build defines its feature switches (USE_ALTERNATE_NR,
+                    # USE_RTTY_PROCESSOR, ...), so the guarded table is the one
+                    # that gets compiled
                     cond = True
                 else:
                     cond = rest in defined_names

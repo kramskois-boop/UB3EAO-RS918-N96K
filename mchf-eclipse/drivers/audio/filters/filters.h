@@ -11,8 +11,6 @@
 #define IQ_RX_NUM_TAPS_MID      99
 #define IQ_RX_NUM_TAPS_MAX     199
 
-#define FIR_TX_FREEDV_INTERPOLATE_NUM_TAPS 30
-
 typedef struct {
     const float32_t* i;
     const float32_t* q;
@@ -28,8 +26,6 @@ extern const arm_fir_interpolate_instance_f32 FirTxInterpolate;
 extern const arm_fir_interpolate_instance_f32 FirRxInterpolate_4_5k;
 extern const arm_fir_interpolate_instance_f32 FirRxInterpolate_4_10k;
 extern const arm_fir_interpolate_instance_f32 FirRxInterpolate10KHZ;
-extern const arm_fir_instance_f32 Fir_TxFreeDV_Interpolate;
-extern const float Fir_Rx_FreeDV_Interpolate_Coeffs[24];
 
 extern const float iq_rx_am_10k_coeffs[IQ_RX_NUM_TAPS];
 extern const float iq_rx_am_2k3_coeffs[IQ_RX_NUM_TAPS];

@@ -4,7 +4,8 @@
 
 Reads <build-dir>/build-summary.json written by tools/build.py, checks the
 firmware/bootloader against the flash/RAM/CCM budgets and writes SHA256SUMS.txt.
-The reference size is the verified B6 firmware built with GCC 9.3.1 (fw-mchf.bin = 312_216 bytes);
+The reference size is the verified B7 firmware built with GCC 9.3.1 and FreeDV removed
+(fw-mchf.bin = 312_128 bytes);
 small deviations caused by the P0/P2 patches are accepted, only a real budget
 violation fails the build.
 
@@ -35,7 +36,7 @@ BL_FLASH_BUDGET = 32 * 1024     # 0x08000000..0x08007FFF
 RAM_BUDGET = 128 * 1024
 CCM_BUDGET = 64 * 1024
 
-REFERENCE_FW_BIN = 312216       # verified B6 build (GCC 9.3.1, -O2)
+REFERENCE_FW_BIN = 312128       # verified B7 build, FreeDV removed (GCC 9.3.1, -O2)
 DEFAULT_TOLERANCE = 8192        # patch-level size drift accepted with a warning
 
 

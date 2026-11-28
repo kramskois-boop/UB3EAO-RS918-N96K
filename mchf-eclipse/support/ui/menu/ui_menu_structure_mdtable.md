@@ -19,7 +19,7 @@ generated at  2018-08-04T19:04:55  by "./ui_menu_structure_mdtable.py"
     
 | LABEL                         (                                         NR) | DESCRIPTION                                    | 
 | --------------------------------------------------------------------------- | ---------------------------------------------- | 
-| **LSB/USB Auto Select**       (                  MENU_SSB_AUTO_MODE_SELECT) | If enabled, the appropriate sideband mode for SSB and FreeDV is chosen as default for each band by its frequency. | 
+| **LSB/USB Auto Select**       (                  MENU_SSB_AUTO_MODE_SELECT) | If enabled, the appropriate sideband mode for SSB is chosen as default for each band by its frequency. | 
 | **Digital Modes**             (                          MENU_DIGI_DISABLE) | Disable appearance of digital modes when pressing Mode button | 
 | **CW Mode**                   (                            MENU_CW_DISABLE) | Disable appearance of CW mode when pressing Mode button | 
 | **AM Mode**                   (                            MENU_AM_DISABLE) | Disable appearance of AM mode when pressing Mode button | 

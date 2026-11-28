@@ -25,8 +25,6 @@ Usage (from the repository root or from anywhere):
     python tools/build.py all          # firmware + bootloader
     python tools/build.py firmware     # fw-mchf.elf/.bin/.map only
     python tools/build.py bootloader   # bl-mchf.elf/.bin/.map only
-    python tools/build.py all --freedv  # opt-in FreeDV (IS_SMALL_BUILD kept)
-    python tools/build.py all --full   # opt-in full build (no IS_SMALL_BUILD; FreeDV + windows)
     python tools/build.py clean        # remove the build/ directory
 
 All artifacts are written to <repo>/build/ (git-ignored), sources are never
@@ -97,10 +95,6 @@ COMPILEFLAGS_BASE = [
     "-DUSE_HAL_DRIVER",
     "-DDEBUG",
     "-DUSE_FULL_ASSERT",
-    # N96K P2: upstream 750551fc ("fix #1749: FreeDV crashes on mcHF/STM32F4") -
-    # enable the CMSIS-DSP optimized Codec2 math path (FDV_ARM_MATH).  Upstream
-    # sets this flag in Makefile COMPILEFLAGS; build.py replicates that list.
-    "-DFDV_ARM_MATH",
     "-DTRACE",
     "-D_GNU_SOURCE",
     # NOTE: Makefile sets TRX_NAME='mcHF QRP' (make keeps the single quotes) and
@@ -391,14 +385,7 @@ class Builder:
                 # N96K B5: --opt-level selects the firmware -O level for experiments
                 # (default stays -O2, i.e. the historical build is unchanged).
                 optflags=["-" + self.args.opt_level],
-                # N96K B4: --freedv enables the opt-in FreeDV build (USE_FREEDV in uhsdr_board.h)
-                # without touching IS_SMALL_BUILD.  The default build keeps defines=[] so it is
-                # byte-for-byte the same configuration as before.
-                # N96K B6: --full adds -DN96K_FULL_BUILD, which in uhsdr_board.h turns the Nizar
-                # IS_SMALL_BUILD limitation off (upstream-like build; USE_FREEDV is then enabled
-                # automatically by the header).  Both flags only affect the firmware plan, the
-                # bootloader plan is always built with the default defines.
-                defines=self._firmware_defines(),
+                defines=[],
                 objects=fw_units,
                 includes=self.include_flags),
             "bootloader": BuildPlan(
@@ -412,21 +399,6 @@ class Builder:
         return self.plans
 
     # -- flags --------------------------------------------------------------
-    def _firmware_defines(self):
-        """opt-in defines for the firmware plan (N96K B6: --freedv / --full)"""
-        defines = []
-        if self.args.freedv:
-            defines.append("-DN96K_FREEDV")
-        if self.args.full:
-            defines.append("-DN96K_FULL_BUILD")
-            # --full enables USE_FREEDV through uhsdr_board.h (IS_SMALL_BUILD off), so it
-            # must also use the B4 FreeDV memory configuration: N96K_FREEDV removes the
-            # 10.6 KB MODEM_STATS from struct freedv.  Without it freedv_open() needs
-            # ~66 KB heap instead of ~55.6 KB and the F4 stack margin becomes negative.
-            if "-DN96K_FREEDV" not in defines:
-                defines.append("-DN96K_FREEDV")
-        return defines
-
     def compile_flags(self, plan: BuildPlan) -> list:
         return (MACHFLAGS_F4 + COMPILEFLAGS_BASE + plan.optflags + plan.defines)
 
@@ -660,12 +632,23 @@ class Builder:
         proc = self._run(cmd)
         if proc.returncode != 0:
             raise BuildError("objcopy failed for %s\n%s" % (elf.name, proc.stderr.strip()))
-        # the Makefile also produces .hex (and a .dfu derived from it); the .dfu step
-        # needs python2 + intelhex, so only the Intel HEX file is generated here
+        # the Makefile also produces .hex and a .dfu derived from it.  The converter
+        # (mchf-eclipse/support/hex2dfu) was ported to Python 3 (upstream 8d3b2379..),
+        # so we can generate the DfuSe image as well; keep it best-effort so a host
+        # without the bundled intelhex package can still build the firmware.
         hexfile = elf.with_suffix(".hex")
         proc = self._run([str(self.toolchain.objcopy), "-O", "ihex", str(elf), str(hexfile)])
         if proc.returncode == 0:
             self.target_info(plan.name, "objcopy -> %s" % hexfile.name)
+            hex2dfu = PROJECT_ROOT / "mchf-eclipse" / "support" / "hex2dfu" / "hex2dfu.py"
+            if hex2dfu.is_file():
+                dfufile = elf.with_suffix(".dfu")
+                dfu = self._run([sys.executable, str(hex2dfu), str(hexfile), str(dfufile)])
+                if dfu.returncode == 0 and dfufile.is_file():
+                    self.target_info(plan.name, "hex2dfu -> %s" % dfufile.name)
+                else:
+                    self.warning_note("%s not generated (hex2dfu failed): %s"
+                              % (dfufile.name, (dfu.stderr or dfu.stdout).strip()[-200:]))
         return binary
 
     # -- size report --------------------------------------------------------
@@ -797,11 +780,8 @@ class Builder:
         start = time.time()
         for target in targets:
             if target == "firmware":
-                self.info("=== firmware (BUILDFOR=F4, -%s%s%s, %s) ==="
-                          % (self.args.opt_level,
-                             ", FreeDV" if self.args.freedv else "",
-                             ", full build" if self.args.full else "",
-                             LINKER_SCRIPT_FIRMWARE))
+                self.info("=== firmware (BUILDFOR=F4, -%s, %s) ==="
+                          % (self.args.opt_level, LINKER_SCRIPT_FIRMWARE))
                 results["firmware"] = self.build_target("firmware")
             elif target == "bootloader":
                 self.info("=== bootloader (BUILDFOR=F4, -Os -DBOOTLOADER_BUILD, %s) ==="
@@ -839,14 +819,6 @@ def parse_args(argv):
                         help=r"directory containing arm-none-eabi-gcc (default: E:\tools\gcc-arm\bin)")
     parser.add_argument("--build-dir", default=None, help="artifact directory (default: <repo>/build)")
     parser.add_argument("--force", "-f", action="store_true", help="rebuild everything")
-    parser.add_argument("--freedv", action="store_true",
-                        help="opt-in FreeDV build: -DN96K_FREEDV (defines USE_FREEDV, keeps "
-                             "IS_SMALL_BUILD); firmware only, default build is unchanged")
-    # N96K B6: firmware-only opt-in define that disables IS_SMALL_BUILD (see uhsdr_board.h).
-    parser.add_argument("--full", action="store_true",
-                        help="opt-in full build: -DN96K_FULL_BUILD (disables IS_SMALL_BUILD, "
-                             "implies FreeDV + predefined FFT windows); firmware only, "
-                             "default build is unchanged")
     # N96K B5: firmware optimization level. The default must stay O2 (historical
     # build); O3/Os are opt-in experiments, the bootloader always keeps -Os.
     parser.add_argument("--opt-level", default="O2", choices=["O2", "O3", "Os"],

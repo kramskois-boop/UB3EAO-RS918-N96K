@@ -40,7 +40,6 @@
 #include "rtty.h"
 #include "psk.h"
 #include "cw_decoder.h"
-#include "freedv_uhsdr.h"
 
 #ifdef USE_CONVOLUTION
 #include "audio_convolution.h"
@@ -670,76 +669,6 @@ static  float32_t*  mag_coeffs[ MAGNIFY_NUM ] =
 
 };
 
-//******* From here 2 set of filters for the I/Q FreeDV aliasing filter**********
-
-// I- and Q- Filter instances for FreeDV downsampling aliasing filters
-
-// N96K B4: FreeDV aliasing filters are used from AudioDriver_RxProcessorFreeDV() under USE_FREEDV,
-// so they must be compiled in the opt-in FreeDV build although IS_SMALL_BUILD remains set.
-#if !defined(IS_SMALL_BUILD) || defined(USE_FREEDV)
-
-
-static arm_biquad_casd_df1_inst_f32 IIR_biquad_FreeDV_I =
-{
-        .numStages = 2,
-        .pCoeffs = (float32_t *)(float32_t [])
-        {
-            1,0,0,0,0,  1,0,0,0,0 // passthru
-        }, // 2 x 5 = 10 coefficients
-
-        .pState = (float32_t *)(float32_t [])
-        {
-            0,0,0,0,   0,0,0,0
-        } // 2 x 4 = 8 state variables
-};
-
-
-
-static arm_biquad_casd_df1_inst_f32 IIR_biquad_FreeDV_Q =
-{
-        .numStages = 2,
-        .pCoeffs = (float32_t *)(float32_t [])
-        {
-            1,0,0,0,0,  1,0,0,0,0 // passthru
-        }, // 2 x 5 = 10 coefficients
-
-        .pState = (float32_t *)(float32_t [])
-        {
-            0,0,0,0,   0,0,0,0
-        } // 2 x 4 = 8 state variables
-};
-
-
-
-static float32_t* FreeDV_coeffs[1] =
-{
-        (float32_t*)(const float32_t[])
-		{
-            // index 1
-            // 2,4kHz, sample rate 48k, 50dB stopband, elliptic
-            // only 2 stages!!!!!
-            // a1 and coeffs[A2] negated! order: coeffs[B0], coeffs[B1], coeffs[B2], a1, coeffs[A2]
-            // Iowa Hills IIR Filter Designer, DL2FW 20-10-16
-
-
-
-            0.083165011486267731,
-            -0.118387356334666696,
-            0.083165011486267731,
-            1.666027486884941840,
-            -0.713970153522810569,
-
-            0.068193683664968877,
-            -0.007220581127135660,
-            0.068193683664968877,
-            1.763363677375461290,
-            -0.892530463578263378
-        }
-};
-
-#endif
-
-//******* End of 2 set of filters for the I/Q FreeDV aliasing filter**********
 
 
 
@@ -776,11 +705,6 @@ arm_iir_lattice_instance_f32	IIR_TX_PASS_TOUT_Filter_2;
 arm_iir_lattice_instance_f32	IIR_LPF_Compressor;
 
 
-// N96K B4: FreeDV RX audio filter, needed by the opt-in FreeDV build (see AudioDriver_RxProcessorFreeDV).
-#if !defined(IS_SMALL_BUILD) || defined(USE_FREEDV)      // pour reduire la memoire RAM static avec version small
-arm_iir_lattice_instance_f32	IIR_FreeDV_RX_Filter;   // DL2FW: temporary installed FreeDV RX Audio Filter
-float32_t		                iir_FreeDV_RX_State [ IIR_RX_STATE_ARRAY_SIZE ];   // 44 = 32 + 12em ordre
-#endif
 
 
 
@@ -1530,9 +1454,9 @@ void AudioDriver_SetRxAudioProcessing ( uint8_t  dmod_mode,  bool  reset_dsp_nr 
     // N96K A2: backport of the AudioNr_Prepare() call site of upstream df9ef3f9 (#1749). Upstream
     // calls it from RadioManagement_SetDemodMode() when DEMOD_DIGI is left. In this firmware that
     // function calls us BEFORE ts.dmod_mode is updated, so the old mode is still visible here and
-    // this is the equivalent hook (the only mode change path). Leaving a digital mode means FreeDV
-    // may have used the NR buffers (same MultiModeBuffer union): drop the residue, otherwise the
-    // NR audio filter chain can be fed FreeDV data (and NaNs) -> "silence after FreeDV + NR" (#1749).
+    // this is the equivalent hook (the only mode change path). Drop the NR processing state and the
+    // shared NR buffers when a digital mode is left, so the NR audio filter chain starts from a
+    // defined state instead of stale data.
     if ( (ts.dmod_mode == DEMOD_DIGI) && (dmod_mode != DEMOD_DIGI) )
     {
         AudioNr_Prepare();
@@ -2126,18 +2050,6 @@ static void AudioDriver_InitFilters(void)
     AudioDriver_Voice_Tx_Filter_Init ( ts.dmod_mode ); // Tx filter HP + LP  filters
 
 
-// N96K B4: initialize the FreeDV filter instances in the opt-in FreeDV build as well.
-#if !defined(IS_SMALL_BUILD) || defined(USE_FREEDV)      // pour reduire la memoire RAM avec version Small
-    IIR_biquad_FreeDV_I.pCoeffs    = FreeDV_coeffs[0];  // FreeDV Filter test -DL2FW-
-    IIR_biquad_FreeDV_Q.pCoeffs    = FreeDV_coeffs[0];
-
-    								// temporary installed audio filter's coefficients
-    IIR_FreeDV_RX_Filter.numStages = IIR_TX_WIDE_TREBLE.numStages; // using the same for FreeDV RX Audio as for TX
-    IIR_FreeDV_RX_Filter.pkCoeffs  = IIR_TX_WIDE_TREBLE.pkCoeffs;   // but keeping it constant at "Tenor" to avoid
-    IIR_FreeDV_RX_Filter.pvCoeffs  = IIR_TX_WIDE_TREBLE.pvCoeffs;   // influence of TX setting in RX path
-    IIR_FreeDV_RX_Filter.pState    = iir_tx_State;
-    arm_fill_f32 ( 0.0,  iir_FreeDV_RX_State, IIR_RX_STATE_ARRAY_SIZE );
-#endif
 
 }
 
@@ -2418,260 +2330,6 @@ void   AudioDriver_FreqConversion ( float32_t* i_buffer, float32_t* q_buffer, ui
 
 
 
-#ifdef USE_FREEDV
-static bool AudioDriver_RxProcessorFreeDV (AudioSample_t * const src, float32_t * const dst, int16_t blockSize)
-{
-    // Freedv Test DL2FW
-    static  int16_t outbuff_count             = -3;  //set to -3 since we simulate that we start with history
-    static  int16_t trans_count_in            = 0;
-    static  int16_t FDV_TX_fill_in_pt         = 0;
-    static  FDV_Audio_Buffer* out_buffer      = NULL;
-    static  int16_t modulus_NF = 0, mod_count = 0;
-    bool lsb_active = (ts.dmod_mode == DEMOD_LSB || (ts.dmod_mode == DEMOD_DIGI && ts.digi_lsb == true));
-
-
-    static float32_t History[3] = {0.0,0.0,0.0};
-
-    // If source is digital usb in, pull from USB buffer, discard line or mic audio and
-    // let the normal processing happen
-
-
-    if ( ts.digital_mode == DigitalMode_FreeDV )
-    { //we are in freedv-mode
-
-
-        // *****************************   DV Modulator goes here - ads.a_buffer must be at 8 ksps
-
-        // Freedv Test DL2FW
-
-        // we have to add a decimation filter here BEFORE we decimate
-        // for decimation-by-6 the stopband frequency is 48/6*2 = 4kHz
-        // but our audio is at most 3kHz wide, so we should use 3k or 2k9
-
-
-        // this is the correct DECIMATION FILTER (before the downsampling takes place):
-        // use it ALWAYS, also with TUNE tone!!!
-
-
-        if ( ts.filter_path != 65 )
-        {   // just for testing, when Filter #65 (10kHz LPF) is selected, antialiasing is switched off
-            arm_biquad_cascade_df1_f32_Nizar ( &IIR_biquad_FreeDV_I, adb.i_buffer, adb.i_buffer, blockSize );
-            arm_biquad_cascade_df1_f32_Nizar ( &IIR_biquad_FreeDV_Q, adb.q_buffer, adb.q_buffer, blockSize );
-        }
-
-        // DOWNSAMPLING
-        for ( int k = 0; k < blockSize; k++ )
-        {
-            if (k % 6 == modulus_NF)  //every 6th sample has to be catched -> downsampling by 6
-            {
-
-                if (lsb_active == true)
-                {
-                    mmb.fdv_iq_buff[FDV_TX_fill_in_pt].samples[trans_count_in].real = ((int32_t)adb.q_buffer[k]);
-                    mmb.fdv_iq_buff[FDV_TX_fill_in_pt].samples[trans_count_in].imag = ((int32_t)adb.i_buffer[k]);
-                }
-                else
-                {
-                    mmb.fdv_iq_buff[FDV_TX_fill_in_pt].samples[trans_count_in].imag = ((int32_t)adb.q_buffer[k]);
-                    mmb.fdv_iq_buff[FDV_TX_fill_in_pt].samples[trans_count_in].real = ((int32_t)adb.i_buffer[k]);
-                }
-
-                trans_count_in++;
-            }
-        }
-
-        modulus_NF += 4; //  shift modulus to not loose any data while overlapping
-        modulus_NF %= 6;//  reset modulus to 0 at modulus = 12
-
-        if (trans_count_in == FDV_BUFFER_SIZE) //yes, we really hit exactly 320 - don't worry
-        {
-            //we have enough samples ready to start the FreeDV encoding
-
-            fdv_iq_buffer_add ( &mmb.fdv_iq_buff [ FDV_TX_fill_in_pt ] );
-            //handshake to external function in ui.driver_thread
-            trans_count_in = 0;
-
-            FDV_TX_fill_in_pt++;
-            FDV_TX_fill_in_pt %= FDV_BUFFER_IQ_NUM;
-        }
-
-        // if we run out  of buffers lately
-        // we wait for availability of at least 2 buffers
-        // so that in theory we have uninterrupt flow of audio
-        // albeit with a delay of 80ms
-        if (out_buffer == NULL && fdv_audio_has_data() > 1)
-        {
-            fdv_audio_buffer_peek ( &out_buffer );
-        }
-
-        if (out_buffer != NULL) // freeDV encode has finished (running in ui_driver.c)?
-        {
-            // Best thing here would be to use the arm_fir_decimate function! Why?
-            // --> we need phase linear filters, because we have to filter I & Q and preserve their phase relationship
-            // IIR filters are power saving, but they do not care about phase, so useless at this point
-            // FIR filters are phase linear, but need processor power
-            // so we now use the decimation function that upsamples like the code below, BUT at the same time filters
-            // (and the routine knows that it does not have to multiply with 0 while filtering: if we do upsampling and subsequent
-            // filtering, the filter does not know that and multiplies with zero 5 out of six times --> very inefficient)
-            // BUT: we cannot use the ARM function, because decimation factor (6) has to be an integer divide of
-            // block size (which is 64 in our case --> 64 / 6 = non-integer!)
-
-
-#if 0	    // activate IIR FIlter
-
-            arm_fill_f32(0,dst,blockSize);
-
-            // UPSAMPLING [by hand]
-            for (int j = 0; j < blockSize; j++) //  now we are doing upsampling by 6
-            {
-                if (modulus_MOD == 0) // put in sample pair
-                {
-                    dst[j] = out_buffer->samples[outbuff_count]; // + (sample_delta.real * (float32_t)modulus_MOD);
-                    //sample_delta = (out_buffer->samples[outbuff_count]-last_sample)/6;
-                }
-
-                //adb.a_buffer[1][j] = out_buffer->samples[outbuff_count] + sample_delta*(float32_t)modulus_MOD;
-
-
-#if 0
-                else // in 5 of 6 cases just stuff in zeros = zero-padding / zero-stuffing
-                    // or keep the last sample value - like a sample an' old
-                {
-                    //adb.a_buffer[1][j] = 0;
-                    dst[j] = out_buffer->samples[outbuff_count];
-                }
-#endif
-
-                (int16_t*) modulus_MOD++;
-                if (modulus_MOD == 6)
-                {
-                    // last_sample = out_buffer->samples[outbuff_count];
-                    (int16_t*) outbuff_count++;
-                    modulus_MOD = 0;
-                }
-            }
-
-            // Add interpolation filter here to suppress alias frequencies
-            // we are upsampling from 8kHz to 48kHz, so we have to suppress all frequencies below 4kHz
-            // our FreeDV signal is here already an reconstructed Audio Signal,
-            // so a lowpass or bandpass filter with cutoff frequency 50/2800Hz should be fine!
-
-            // This is a temporary installed - neutral - RX Audio Filter which will be replaced by a better
-            // hopefully a polyphase interpolation filter - has to be adopted to our upsampling rate and buffersizes.....
-
-            // Filter below uses the TX-"Tenor" filter shape for the RX upsampling filter
-
-// N96K B4: run the FreeDV RX audio filter in the opt-in FreeDV build as well.
-#if !defined(IS_SMALL_BUILD) || defined(USE_FREEDV)      // pour reduire la memoire RAM en version Small
-            arm_iir_lattice_f32_Nizar ( &IIR_FreeDV_RX_Filter, dst, dst, blockSize );
-#endif
-
-            //AudioDriver_tx_filter_audio(true, false, false, dst, dst, blockSize);
-
-
-        }
-        else
-        {
-            profileEvent(FreeDVTXUnderrun);
-            // in case of underrun -> produce silence
-            arm_fill_f32( 0, dst, blockSize );
-        }
-
-        if (outbuff_count >= FDV_BUFFER_SIZE)
-        {
-            outbuff_count = 0;
-            fdv_audio_buffer_remove( &out_buffer );
-            // ok, this one is done with
-            out_buffer = NULL;
-            fdv_audio_buffer_peek( &out_buffer );
-            // we may or may not get a buffer here
-            // if not and we have a stall the code somewhere up
-            // produces silence until 2 out buffers are available
-
-        }
-
-#else
-        for ( int j=0; j < blockSize; j++) //upsampling with integrated interpolation-filter for M=6
-            // avoiding multiplications by zero within the arm_iir_filter
-        {
-            if (outbuff_count >=0)  // here we are not at an block-overlapping region
-            {
-                dst[j]=
-                        Fir_Rx_FreeDV_Interpolate_Coeffs [ 5 -mod_count ]*out_buffer->samples[ outbuff_count   ] +
-                        Fir_Rx_FreeDV_Interpolate_Coeffs [ 11-mod_count ]*out_buffer->samples[ outbuff_count+1 ] +
-                        Fir_Rx_FreeDV_Interpolate_Coeffs [ 17-mod_count ]*out_buffer->samples[ outbuff_count+2 ] +
-                        Fir_Rx_FreeDV_Interpolate_Coeffs [ 23-mod_count ]*out_buffer->samples[ outbuff_count+3 ];
-                // here we are actually calculation the interpolation for the current "up"-sample
-            }
-            else
-            {
-                //we are at an overlapping region and have to take care of history
-                if (outbuff_count == -3)
-                {
-                    dst[j] =
-                            Fir_Rx_FreeDV_Interpolate_Coeffs[5 -mod_count] * History[0] +
-                            Fir_Rx_FreeDV_Interpolate_Coeffs[11-mod_count] * History[1] +
-                            Fir_Rx_FreeDV_Interpolate_Coeffs[17-mod_count] * History[2] +
-                            Fir_Rx_FreeDV_Interpolate_Coeffs[23-mod_count] * out_buffer->samples[0];
-                }
-                else
-                {
-                    if (outbuff_count == -2)
-                    {
-                        dst[j] =
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[5 -mod_count] * History[1] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[11-mod_count] * History[2] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[17-mod_count] * out_buffer->samples[0] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[23-mod_count] * out_buffer->samples[1];
-                    }
-                    else
-                    {
-                        dst[j] =
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[5 -mod_count] * History[2] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[11-mod_count] * out_buffer->samples[0] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[17-mod_count] * out_buffer->samples[1] +
-                                Fir_Rx_FreeDV_Interpolate_Coeffs[23-mod_count] * out_buffer->samples[2];
-                    }
-                }
-            }
-
-
-            mod_count++;
-            if (mod_count==6)
-            {
-                outbuff_count++;
-                mod_count=0;
-            }
-        }
-    }
-    else
-    {
-        profileEvent(FreeDVTXUnderrun);
-        // in case of underrun -> produce silence
-        arm_fill_f32 ( 0, dst, blockSize );
-    }
-
-    // we used now FDV_BUFFER_SIZE samples (3 from History[], plus FDV_BUFFER_SIZE -3 from out_buffer->samples[])
-    if (outbuff_count == (FDV_BUFFER_SIZE-3))//  -3???
-    {
-        outbuff_count=-3;
-
-        History[0] = out_buffer->samples[FDV_BUFFER_SIZE-3]; // here we have to save historic samples
-        History[1] = out_buffer->samples[FDV_BUFFER_SIZE-2]; // to calculate the interpolation in the
-        History[2] = out_buffer->samples[FDV_BUFFER_SIZE-1]; // block overlapping region
-
-        // ok, let us free the old buffer
-        fdv_audio_buffer_remove(&out_buffer);
-        out_buffer = NULL;
-        fdv_audio_buffer_peek(&out_buffer);
-
-    }
-
-#endif  //activate FIR Filter
-}
-return true;
-}
-#endif
 
 // RTTY Experiment based on code from the DSP Tutorial at http://dp.nonoo.hu/projects/ham-dsp-tutorial/18-rtty-decoder-using-iir-filters/
 // Used with permission from Norbert Varga, HA2NON under GPLv3 license
@@ -3904,34 +3562,6 @@ void AudioDriver_SpectrumNoZoomProcessSamples ( float32_t * const i_sourc, float
     }
 }
 
-#ifdef USE_FREEDV
-//
-// this is a experimental breakout of the audio_rx_processor for getting  FreeDV to working
-// used to help us to figure out how to optimize performance. Lots of performance required for
-// digital signal processing...
-// then it will probably be most merged back into the rx_processor in  order to keep code duplication minimal
-
-/*
- * @returns: true if digital signal should be used (no analog processing should be done), false -> analog processing maybe used
- * since no digital signal was detected.
- */
-bool AudioDriver_RxProcessorDigital ( AudioSample_t * const src, float32_t * const dst, const uint16_t blockSize )
-{
-    bool retval = false;
-    switch( ts.dmod_mode )
-    {
-		case DEMOD_LSB:
-		case DEMOD_USB:
-		case DEMOD_DIGI:
-						retval = AudioDriver_RxProcessorFreeDV ( src, dst, blockSize );
-						break;
-
-		default:		arm_fill_f32 ( 0.0, dst, blockSize ); // this is silence
-    }
-    					// from here straight to final AUDIO OUT processing
-    return retval;
-}
-#endif
 
 
 static float32_t AudioDriver_FadeLeveler( int chan, float32_t audio, float32_t corr )
@@ -4381,15 +4011,6 @@ static void  AudioDriver_RxProcessorNoiseReduction ( uint16_t blockSizeDecim,  f
     static NR_Buffer*  out_buffer       = NULL;
     static float32_t   NR_dec_buffer[NR_DEC_BUFFER_SIZE];   // N96K B3: fixed ISR buffer (was a VLA)
 
-#ifdef USE_FREEDV
-    // N96K A2 (upstream 27945d8b): NR and FreeDV share the same MultiModeBuffer union (mmb). While
-    // FreeDV is active this function must not touch the shared buffers: leave the audio untouched
-    // (pass-through) and keep the NR state for the next analog session.
-    if ( ts.dmod_mode == DEMOD_DIGI && ts.digital_mode == DigitalMode_FreeDV )
-    {
-        return;
-    }
-#endif
 
     // N96K B3: coherent NR pipeline restart (audit R9/A4). AudioNr_Prepare() is called in UI context
     // and only raises the request; drop the partially filled input block and both FIFO queues here,
@@ -4480,7 +4101,7 @@ static void  AudioDriver_RxProcessorNoiseReduction ( uint16_t blockSizeDecim,  f
 
     //**********************************************************************************
     //don't worry!  in the mean time the noise reduction routine is (hopefully) doing it's job within ui
-    //as soon as "fdv_audio_has_data" we can start harvesting the output
+    //as soon as NR output data is available we can start harvesting the output
     //**********************************************************************************
 
     if (out_buffer == NULL && NR_out_has_data() > 1)
@@ -4829,23 +4450,6 @@ static  void  AudioDriver_RxProcessor( AudioSample_t * const src_Codec,  AudioSa
          if ((sd.magnify != 0) && ts.FFT_sampling_enable ) AudioDriver_SpectrumZoomProcessSamples ( BS_32 );   // Spectrum display sample collect for magnify != 0
 
 
-        ///*************************************************************************************************
-        //***************************** Rx FREE DV *********************************************************
-        //**************************************************************************************************
-
-
-
-#ifdef USE_FREEDV
-        bool  dvmode_signal = false;
-
-        if ( ts.dvmode == true  &&  ts.digital_mode == DigitalMode_FreeDV )
-        {
-            dvmode_signal = AudioDriver_RxProcessorDigital ( src_Codec , adb.a_buffer[1], BS_32 );
-        }
-
-        if ( dvmode_signal == false ) // If Not  FREEDV
-#endif
-
         //*************************************************************************************************
         //****************************** Rx Traitement des Modes USB , LSB , CW , AM , SAM ,DIGITAL *******
         //*************************************************************************************************
@@ -5044,10 +4648,9 @@ static  void  AudioDriver_RxProcessor( AudioSample_t * const src_Codec,  AudioSa
 					AudioDriver_RxProcessorNoiseReduction ( BS_8, adb.a_buffer[0] );
 
 
-							// NR_in and _out buffers are using the same physical space than the freedv_iq_buffer in a
-							// shared MultiModeBuffer union.
+											// NR_in and _out buffers use the same physical space (MultiModeBuffer union, mmb).
 							// for NR reduction we use a maximum of 256 real samples
-							// so we use the freedv_iq buffers in a way, that we use the first half of each array for the input
+							// so we use the NR buffers in a way, that we use the first half of each array for the input
 							// and the second half for the output
 							// .real and .imag are loosing there meaning here as they represent consecutive real samples
 				} // end of new nb
@@ -5228,7 +4831,7 @@ static  void  AudioDriver_RxProcessor( AudioSample_t * const src_Codec,  AudioSa
 
 
 
-        }  //  *** END If Not  FREEDV
+        }  //  *** END analog / digital RX mode processing
 
 
 
@@ -6283,155 +5886,6 @@ static  void  AudioDriver_TxProcessorFM ( AudioSample_t * const src, AudioSample
     AudioDriver_Tx_IQ_Processing_Final ( 57344 , swap, dst, blockSize );  // FM_MOD_AMPLITUDE_SCALING   // 0.875 * 65536  NIZ32
 }
 
-  #ifdef USE_FREEDV
-// DO NOT USE, HAS NOT BEEN KEPT UP TO DATE WITH DEVELOPMENT IN audio_tx_processor!
-//
-// This is a stripped-down TX processor - work in progress
-//
-//*----------------------------------------------------------------------------
-//* Function Name       : audio_dv_tx_processor
-//* Object              :
-//* Object              : audio sample processor for DV modes - USB only, that must be reconfigured to operate at 8ksps -  - but this will require the future addition of a circular buffer and queueing in ISR!
-//* Input Parameters    :
-//* Output Parameters   :
-//* Functions called    :
-//*----------------------------------------------------------------------------
-
-
-
-static void AudioDriver_TxProcessorDigital ( AudioSample_t * const src, AudioSample_t * const dst, int16_t  blockSize )
-{
-    // Freedv Test DL2FW
-    static int16_t         outbuff_count     = 0;
-    static int16_t         trans_count_in    = 0;
-    static int16_t         FDV_TX_fill_in_pt = 0;
-    static FDV_IQ_Buffer*  out_buffer        = NULL;
-    static int16_t         modulus_NF        = 0, modulus_MOD = 0;
-
-    // If source is digital usb in, pull from USB buffer, discard line or mic audio and
-    // let the normal processing happen
-
-    if (ts.digital_mode == DigitalMode_FreeDV)
-    { //we are in freedv-mode
-
-        AudioDriver_TxAudioBufferFill ( src, blockSize );
-
-        blockSize = ( blockSize >> 1u ) ; // NIZ96 apres decimation 96Khz --> 48Khz
-        // *****************************   DV Modulator goes here - ads.a_buffer must be at 8 ksps
-
-        // Freedv Test DL2FW
-
-        // we have to add a decimation filter here BEFORE we decimate
-        // for decimation-by-6 the stopband frequency is 48/6*2 = 4kHz
-        // but our audio is at most 3kHz wide, so we should use 3k or 2k9
-
-
-        // this is the correct DECIMATION FILTER (before the downsampling takes place):
-        // use it ALWAYS, also with TUNE tone!!!
-        AudioDriver_Tx_Filter_Audio ( true, false, false,  adb.a_buffer[0], adb.a_buffer[0], blockSize );
-
-
-        // DOWNSAMPLING
-        for (int k = 0; k < blockSize; k++)
-        {
-            if (k % 6 == modulus_NF)  //every 6th sample has to be catched -> downsampling by 6
-            {
-                fdv_audio_buff[FDV_TX_fill_in_pt].samples[trans_count_in] = ((int32_t)adb.a_buffer[0][k])/4;
-                // FDV_TX_in_buff[FDV_TX_fill_in_pt].samples[trans_count_in] = 0; // transmit "silence"
-                trans_count_in++;
-            }
-        }
-
-        modulus_NF += 4u; //  shift modulus to not loose any data while overlapping
-        modulus_NF %= 6;//  reset modulus to 0 at modulus = 12
-
-        if (trans_count_in == FDV_BUFFER_SIZE) //yes, we really hit exactly 320 - don't worry
-        {
-            //we have enough samples ready to start the FreeDV encoding
-
-            fdv_audio_buffer_add( &fdv_audio_buff [ FDV_TX_fill_in_pt ] );
-            //handshake to external function in ui.driver_thread
-            trans_count_in = 0;
-
-            FDV_TX_fill_in_pt++;
-            FDV_TX_fill_in_pt %= FDV_BUFFER_AUDIO_NUM;
-        }
-
-        if (out_buffer == NULL && fdv_iq_has_data() > 1) {  fdv_iq_buffer_remove( &out_buffer ); }
-
-        if (out_buffer != NULL) // freeDV encode has finished (running in ui_driver.c)?
-        {
-
-            // Best thing here would be to use the arm_fir_decimate function! Why?
-            // --> we need phase linear filters, because we have to filter I & Q and preserve their phase relationship
-            // IIR filters are power saving, but they do not care about phase, so useless at this point
-            // FIR filters are phase linear, but need processor power
-            // so we now use the decimation function that upsamples like the code below, BUT at the same time filters
-            // (and the routine knows that it does not have to multiply with 0 while filtering: if we do upsampling and subsequent
-            // filtering, the filter does not know that and multiplies with zero 5 out of six times --> very inefficient)
-            // BUT: we cannot use the ARM function, because decimation factor (6) has to be an integer divide of
-            // block size (which is 64 in our case --> 64 / 6 = non-integer!)
-
-            // UPSAMPLING [by hand]
-            for ( int j = 0;  j < blockSize; j++ ) //  now we are doing upsampling by 6
-            {
-                if ( modulus_MOD == 0 ) // put in sample pair
-                {
-                    adb.i_buffer[j] = out_buffer->samples[outbuff_count].real; // + (sample_delta.real * (float32_t)modulus_MOD);
-                    adb.q_buffer[j] = out_buffer->samples[outbuff_count].imag; // + (sample_delta.imag * (float32_t)modulus_MOD);
-                }
-                else // in 5 of 6 cases just stuff in zeros = zero-padding / zero-stuffing
-                {
-                    adb.i_buffer[j] = 0;
-                    adb.q_buffer[j] = 0;
-
-                }
-                modulus_MOD++;
-                if ( modulus_MOD == 6 )
-                {
-                    // last_sample.real = FDV_TX_out_buff[modem_buffer_offset].samples[outbuff_count].real;
-                    // last_sample.imag = FDV_TX_out_buff[modem_buffer_offset].samples[outbuff_count].imag;
-
-                    outbuff_count++;
-                    modulus_MOD = 0;
-                }
-            }
-
-            // Add interpolation filter here to suppress alias frequencies
-            // we are upsampling from 8kHz to 48kHz, so we have to suppress all frequencies below 4kHz
-            // our FreeDV signal is centred at 1500Hz ??? and is 1250Hz broad,
-            // so a lowpass filter with cutoff frequency 2400Hz should be fine!
-
-            // INTERPOLATION FILTER [after the interpolation has taken place]
-            // the samples are now in adb.i_buffer and adb.q_buffer, so lets filter them
-
-            arm_fir_f32_Nizar ( &Fir_TxFreeDV_Interpolate_I,  adb.i_buffer, adb.i_buffer,  blockSize );
-
-            arm_fir_f32_Nizar ( &Fir_TxFreeDV_Interpolate_Q,  adb.q_buffer, adb.q_buffer,  blockSize );
-        }
-        else
-        {
-            profileEvent ( FreeDVTXUnderrun );
-            // memset(dst,0,blockSize*sizeof(*dst));
-        }
-
-        if (outbuff_count >= FDV_BUFFER_SIZE)
-        {
-            outbuff_count = 0;
-            out_buffer    = NULL;
-            fdv_iq_buffer_remove(&out_buffer);
-        }
-
-        // apply I/Q amplitude & phase adjustments
-        bool swap = ts.dmod_mode == DEMOD_USB || (ts.dmod_mode == DEMOD_DIGI && ts.digi_lsb == false);
-        AudioDriver_Tx_IQ_Processing_Final ( 1485045 , swap, dst, blockSize );  // 20.0*SSB_GAIN_COMP  // 20 * 74252   NIZ32
-    }
-    else
-    {
-        memset ( dst, 0, blockSize*sizeof( *dst ) );    // Pause or inactivity
-    }
-}
-#endif
 
 //***************************************************************************************************
 
@@ -6519,7 +5973,7 @@ static void  AudioDriver_TxProcessor ( AudioSample_t * const src_Codec, AudioSam
     // [build fix, GCC >= 14] srcUSB deliberately holds 16 bit stereo pairs (audio_out_fill_tx_buffer()
     // below fills blockSize*2 int16_t values == sizeof(AudioSample_t16[64])), while the DSP pipeline
     // uses AudioSample_t.  This pointer is only handed over to AudioDriver_TxAudioBufferFill() /
-    // AudioDriver_TxProcessorFM() / AudioDriver_TxProcessorDigital(), which cast it back to
+    // AudioDriver_TxProcessorFM(), which cast it back to
     // AudioSample_t16* before touching the data - so only the address is propagated, an explicit
     // cast is required and not a single byte changes.
     AudioSample_t  * const  src             = ((tx_audio_source == TX_AUDIO_DIG_EX) || (tx_audio_source == TX_AUDIO_DIG_IQ)) ? (AudioSample_t *) srcUSB : src_Codec;
@@ -6563,16 +6017,10 @@ static void  AudioDriver_TxProcessor ( AudioSample_t * const src_Codec, AudioSam
         AudioDriver_Tx_IQ_Processing_Final ( 65000 , false, dst_Codec, blockSize_32 );  //65536.0  // NIZ32
         signal_active = true;
     }
-    			//****************************************************************************************************
-    			//**************************  TX  Free-DV  ***************************************************************
-    			//****************************************************************************************************
     else if (ts.dvmode == true)
     {
     	switch(ts.digital_mode)
     	{
-									#ifdef USE_FREEDV
-    		case DigitalMode_FreeDV: {	AudioDriver_TxProcessorDigital ( src, dst_Codec, blockSize_64 );	 signal_active = true;	}	break;
-									#endif
     		case DigitalMode_RTTY  : {	AudioDriver_TxProcessorRtty    (      dst_Codec, blockSize_32 );	 signal_active = true;	}	break;
     		case DigitalMode_BPSK  : {	AudioDriver_TxProcessorPsk     (      dst_Codec, blockSize_32 );	 signal_active = true;	}	break;
 		}

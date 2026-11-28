@@ -29,7 +29,6 @@
 #include "drivers/audio/audio_driver.h"
 #include "drivers/audio/audio_management.h"
 #include "drivers/audio/cw/cw_gen.h"
-#include "drivers/audio/freedv_uhsdr.h"
 #include "drivers/audio/audio_nr.h"
 
 //cat
@@ -357,10 +356,6 @@ void    TransceiverStateInit ( void )
     ts.agc_wdsp_tau_hang_decay         = 200;
     ts.dbm_constant                    = 0;
 
-    ts.FDV_TX_encode_ready             = false;		// FREEDV handshaking test DL2FW
-    ts.FDV_TX_samples_ready            = 0;	// FREEDV handshaking test DL2FW
-    ts.FDV_TX_out_start_pt             = 0;
-    ts.FDV_TX_in_start_pt              = 0;
 	ts.new_nb                          = false;	// new nb OFF at poweron
 	ts.nr_alpha                        = 0.94; // spectral noise reduction
 	ts.nr_alpha_int                    = 940;
@@ -489,29 +484,6 @@ void   MiscInit( void )
     softdds_configRunIQ ( freq,   ts.samp_rate_48k,  0  );
 }
 
-
-const  static  uint8_t  canary_word[16] = { 'D', 'O',' ' ,'N', 'O', 'T', ' ', 'O', 'V', 'E', 'R' , 'W', 'R' , 'I', 'T', 'E' };
-uint8_t*  canary_word_ptr;
-
-// in hex 44 4f 20 4e 4f 54 20 4f 56 45 52 57 52 49 54 45
-// this has to be called after all dynamic memory allocation has happened
-void Canary_Create()
-{
-    canary_word_ptr = (uint8_t*)malloc(sizeof(canary_word));
-    memcpy( canary_word_ptr, canary_word, 16 );
-}
-// in hex 44 4f 20 4e 4f 54 20 4f 56 45 52 57 52 49 54 45
-// this has to be called after all dynamic memory allocation has happened
-
-bool   Canary_IsIntact()
-{
-    return memcmp( canary_word_ptr, canary_word, 16 ) == 0;
-}
-
-uint8_t*  Canary_GetAddr()
-{
-    return   canary_word_ptr;
-}
 
 
 // #include "Trace.h"
@@ -652,12 +624,6 @@ int mchfMain(void)      /// NIZZZ  tache principale: initiatialisation du system
 
     ts.rx_gain[RX_AUDIO_SPKR].value_old = 0;	// Force update of volume control
 
-#ifdef USE_FREEDV
-    FreeDV_mcHF_init();
-    // we now try to place a marker after last dynamically
-    // allocated memory
-    Canary_Create();
-#endif
 
     UiDriver_StartUpScreenFinish();      //   (2000);
 

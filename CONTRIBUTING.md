@@ -134,7 +134,7 @@ No one will be happy with all rules, but as long as the rules are usable, please
 ```
 
 #### File headers
-All code files should bear the appropriate license in them. I.e. if using external files as a whole (like we do with FreeDV), leave the original license header in place. For our own files, license GPLv3 is to be used.
+All code files should bear the appropriate license in them. I.e. if using external files as a whole, leave the original license header in place. For our own files, license GPLv3 is to be used.
 Please use the following header:
 
 ```

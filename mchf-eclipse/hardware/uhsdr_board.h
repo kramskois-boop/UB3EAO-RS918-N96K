@@ -67,12 +67,10 @@
  */
 
 
-// N96K B6: opt-in "full" build.  tools/build.py --full adds -DN96K_FULL_BUILD, which
-// disables the Nizar IS_SMALL_BUILD limit (upstream-like build: FreeDV auto-enabled,
-// predefined FFT windows, full audio buffers).  Default product build does NOT define
-// N96K_FULL_BUILD, so IS_SMALL_BUILD is set exactly as in the fork; an explicit
-// -DIS_SMALL_BUILD (e.g. Makefile BUILDFOR=F4-512KB) always wins over --full.
-#if !defined(N96K_FULL_BUILD) && !defined(IS_SMALL_BUILD)
+// The RS-918 / mcHF product is a 192k RAM / 512k flash STM32F4 machine and is always
+// built in the Nizar IS_SMALL_BUILD configuration.  An explicit -DIS_SMALL_BUILD on the
+// command line (e.g. Makefile BUILDFOR=F4-512KB) stays equivalent to the default.
+#if !defined(IS_SMALL_BUILD)
 #define IS_SMALL_BUILD    // nizou
 #endif
 
@@ -117,14 +115,6 @@
 	#define USE_USBKEYBOARD
 #endif
 
-// OPTION
-// with IS_SMALL_BUILD we are not automatically including USE_FREEDV as it uses lot of memory both RAM and flash
-// N96K B4: opt-in FreeDV build.  tools/build.py --freedv passes -DN96K_FREEDV which enables
-// USE_FREEDV although IS_SMALL_BUILD stays set, so the default product configuration is unchanged.
-#if !defined(IS_SMALL_BUILD) || defined(N96K_FREEDV)
-    #define USE_FREEDV
-#endif
-// #define DEBUG_FREEDV
 // hardware specific switches
 
 
@@ -205,7 +195,6 @@
 #include "core_cm4.h"
 #endif
 
-#include "freedv_api.h"
 
 #include "uhsdr_types.h"
 #include "audio_filter.h"
@@ -213,7 +202,6 @@
 #include "ui_lcd_layouts.h"
 #include "ui_lcd_hy28.h"
 
-#include "comp.h"
 #include "dac.h"
 
 #include "uhsdr_board_config.h"
@@ -248,9 +236,6 @@ struct mchf_waterfall
 #define DEMOD_MAX_MODE			6
 
 
-// codec x demod
-// analog USB LSB CW AM FM SAM
-// FreeDV USB LSB -  -  -  -
 
 
 
@@ -1155,11 +1140,6 @@ typedef struct TransceiverState
 #define STREAM_TX_AUDIO_NUM     4  // how many choices
 */
 
-	// Freedv Test DL2FW
-	bool	  FDV_TX_encode_ready;
-	int	      FDV_TX_samples_ready;
-	uint16_t  FDV_TX_out_start_pt;
-	uint16_t  FDV_TX_in_start_pt;
 
     bool      digi_lsb;                 // flag used to indicate that mcHF is to operate in LSB when TRUE
 
@@ -1309,11 +1289,6 @@ typedef struct TransceiverState
 //
 extern __IO TransceiverState ts;
 
-//DL2FW UGLY test for FREEDV - some globals :-(
-
-
-
-//end DL2FW UGLY test for FREEDV - some globals :-(
 
 #define	POWERDOWN_DELAY_COUNT	30	// Delay in main service loop for the "last second" before power-down - to allow EEPROM write to complete
 

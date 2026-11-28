@@ -51,4 +51,11 @@ typedef struct {
     float32_t q;
 } iq_float_t;
 
+// Complex sample (real/imag) used by the audio/DSP buffers.  The definition used to be
+// pulled in from the Codec2 vendor header "comp.h" of the removed FreeDV tree.
+typedef struct {
+    float32_t real;
+    float32_t imag;
+} COMP;
+
 #endif

@@ -18,10 +18,31 @@
 #include "uhsdr_board.h"
 
 #ifdef USE_ALTERNATE_NR
-// this contains our shared buffer structure, since FreeDV and NR are mutually exclusive
-// they can use the same set of buffers for exchanging data between audio interrupt and
-// user code
-#include "freedv_uhsdr.h"
+
+// Audio sample buffers for exchanging data between the audio interrupt (which produces the
+// noisy input samples and consumes the processed output samples) and the UI/PendSV context
+// running the NR algorithm.  One buffer holds NR_BUFFER_SIZE complex samples: the first half
+// is used for the input block, the second half for the output block (see audio_nr.c).
+#define NR_BUFFER_NUM               4
+#define NR_BUFFER_SIZE            256 // 4*256*8 -> 8192
+
+typedef struct {
+   COMP samples[NR_BUFFER_SIZE];
+}  NR_Buffer;
+
+// Pool of the NR exchange buffers.  The union/type names are historical: NR and a digital voice
+// codec were mutually exclusive and shared this physical buffer area ("MultiModeBuffer").  Only
+// the NR buffers are left now.
+typedef union
+{
+    NR_Buffer nr_audio_buff[NR_BUFFER_NUM];
+} MultiModeBuffer_t;
+
+extern MultiModeBuffer_t mmb;
+
+// we allow for one more pointer to a buffer as we have buffers
+// why? because our implementation will only fill up the fifo only to N-1 elements
+#define NR_BUFFER_FIFO_SIZE (NR_BUFFER_NUM+1)
 
 #define NR_FFT_SIZE_128   128
 
@@ -105,8 +126,8 @@ extern NoiseReduction  	NR; // declaration, definition is in audio_nr.c
 extern NoiseReduction2  NR2; // declaration, definition is in audio_nr.c
 
 
-// N96K A2: backport of upstream df9ef3f9 (#1749) - NR and FreeDV share the MultiModeBuffer
-// union (mmb), so the NR state and buffers have to be reset when leaving FreeDV.
+// Restarts/clears the NR pipeline state and the shared mmb buffers (called when the pipeline
+// has to start from silence, e.g. when leaving a digital mode or switching NR on).
 void AudioNr_Prepare(void);
 
 // N96K B3: coherent NR pipeline restart (audit R9/A4). AudioNr_Prepare() (UI context) only raises
